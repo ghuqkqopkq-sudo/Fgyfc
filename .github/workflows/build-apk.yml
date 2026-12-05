@@ -23,6 +23,8 @@ jobs:
           tar -tJf /tmp/pesadelo-project.tar.xz | head
           tar -xJf /tmp/pesadelo-project.tar.xz -C "$GITHUB_WORKSPACE"
           test -f android/app/src/main/java/com/escape/pesadelo/MainActivity.java
+          mkdir -p android/app/src/main/assets/game
+          cp -R game/. android/app/src/main/assets/game/
           test -f android/app/src/main/assets/game/index.html
       - name: Set up Java
         uses: actions/setup-java@v4
