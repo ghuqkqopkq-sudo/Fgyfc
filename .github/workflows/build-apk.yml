@@ -14,22 +14,19 @@ jobs:
     steps:
       - name: Checkout
         uses: actions/checkout@v4
-      - name: Restore project sources
+      - name: Restore v1.2 project sources
         shell: bash
         run: |
           set -euo pipefail
-          cat build/source-00.b64 \
-            build/source-01-part-01.b64 build/source-01-part-02.b64 build/source-01-part-03.b64 build/source-01-part-04.b64 build/source-01-part-05.b64 \
-            build/source-02.b64 \
-            build/source-03-part-01.b64 build/source-03-part-02.b64 build/source-03-part-03.b64 build/source-03-part-04.b64 build/source-03-part-05.b64 \
-            build/source-04.b64 build/source-05.b64 > /tmp/pesadelo-project.tar.xz.b64
-          base64 --decode /tmp/pesadelo-project.tar.xz.b64 > /tmp/pesadelo-project.tar.xz
-          tar -tJf /tmp/pesadelo-project.tar.xz > /dev/null
-          tar -xJf /tmp/pesadelo-project.tar.xz -C "$GITHUB_WORKSPACE"
+          cat build/v12-source-00.b64 build/v12-source-01.b64 build/v12-source-02.b64 build/v12-source-03.b64 build/v12-source-04.b64 build/v12-source-05.b64 build/v12-source-06.b64 build/v12-source-07.b64 build/v12-source-08.b64 build/v12-source-09.b64 > /tmp/pesadelo-v12.tar.xz.b64
+          base64 --decode /tmp/pesadelo-v12.tar.xz.b64 > /tmp/pesadelo-v12.tar.xz
+          tar -tJf /tmp/pesadelo-v12.tar.xz > /dev/null
+          tar -xJf /tmp/pesadelo-v12.tar.xz -C "$GITHUB_WORKSPACE"
           test -f android/app/src/main/java/com/escape/pesadelo/MainActivity.java
           mkdir -p android/app/src/main/assets/game
           cp -R game/. android/app/src/main/assets/game/
           test -f android/app/src/main/assets/game/index.html
+          test -f android/app/src/main/assets/game/campaign.js
       - name: Set up Java
         uses: actions/setup-java@v4
         with:
@@ -49,7 +46,7 @@ jobs:
       - name: Upload APK
         uses: actions/upload-artifact@v4
         with:
-          name: Escape-do-Pesadelo-APK
+          name: Escape-do-Pesadelo-APK-v1.2
           path: android/app/build/outputs/apk/debug/app-debug.apk
           if-no-files-found: error
           retention-days: 14
