@@ -18,7 +18,11 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          cat build/source-*.b64 > /tmp/pesadelo-project.tar.xz.b64
+          cat build/source-00.b64 \
+            build/source-01-part-01.b64 build/source-01-part-02.b64 build/source-01-part-03.b64 build/source-01-part-04.b64 build/source-01-part-05.b64 \
+            build/source-02.b64 \
+            build/source-03-part-01.b64 build/source-03-part-02.b64 build/source-03-part-03.b64 build/source-03-part-04.b64 build/source-03-part-05.b64 \
+            build/source-04.b64 build/source-05.b64 > /tmp/pesadelo-project.tar.xz.b64
           base64 --decode /tmp/pesadelo-project.tar.xz.b64 > /tmp/pesadelo-project.tar.xz
           tar -tJf /tmp/pesadelo-project.tar.xz | head
           tar -xJf /tmp/pesadelo-project.tar.xz -C "$GITHUB_WORKSPACE"
