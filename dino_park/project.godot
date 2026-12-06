@@ -1,0 +1,25 @@
+; Parque Jurassico 3D - Update 2.0
+config_version=5
+
+[application]
+config/name="Parque Jurassico 3D"
+config/description="Construa um parque, colete dinossauros e controle criaturas em batalhas 3D."
+run/main_scene="res://scenes/main.tscn"
+config/features=PackedStringArray("4.6", "GL Compatibility")
+
+[display]
+window/size/viewport_width=1280
+window/size/viewport_height=720
+window/size/window_width_override=1280
+window/size/window_height_override=720
+window/stretch/mode="canvas_items"
+window/handheld/orientation=0
+
+[rendering]
+renderer/rendering_method="gl_compatibility"
+renderer/rendering_method.mobile="gl_compatibility"
+textures/vram_compression/import_etc2_astc=true
+environment/defaults/default_clear_color=Color(0.055, 0.09, 0.075, 1)
+
+[physics]
+3d/default_gravity=9.8
