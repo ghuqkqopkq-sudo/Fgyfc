@@ -1,4 +1,4 @@
-name: Build Parque Jurassico 3D APK v2.0
+name: Build Parque Jurassico 3D APK v2.1
 
 on:
   workflow_dispatch:
@@ -19,14 +19,19 @@ jobs:
       - name: Checkout
         uses: actions/checkout@v4
 
-      - name: Restore Parque Jurassico 2.0 sources
+      - name: Restore project only when editable sources are absent
         shell: bash
         run: |
           set -euo pipefail
-          cat dino_park/v20-source-* > "$RUNNER_TEMP/dino-park-v20.tar.xz.b64"
-          base64 --decode "$RUNNER_TEMP/dino-park-v20.tar.xz.b64" > "$RUNNER_TEMP/dino-park-v20.tar.xz"
-          tar -tJf "$RUNNER_TEMP/dino-park-v20.tar.xz" > /dev/null
-          tar -xJf "$RUNNER_TEMP/dino-park-v20.tar.xz" -C "$GITHUB_WORKSPACE"
+          if [[ -f dino_park/project.godot && -f dino_park/scenes/main.tscn && -f dino_park/scripts/main.gd && -f dino_park/scripts/dino_actor.gd && -f dino_park/scripts/dino_factory.gd ]]; then
+            echo "Using committed editable Godot project sources."
+          else
+            echo "Restoring initial source archive."
+            cat dino_park/v20-source-* > "$RUNNER_TEMP/dino-park-source.tar.xz.b64"
+            base64 --decode "$RUNNER_TEMP/dino-park-source.tar.xz.b64" > "$RUNNER_TEMP/dino-park-source.tar.xz"
+            tar -tJf "$RUNNER_TEMP/dino-park-source.tar.xz" > /dev/null
+            tar -xJf "$RUNNER_TEMP/dino-park-source.tar.xz" -C "$GITHUB_WORKSPACE"
+          fi
           test -f dino_park/project.godot
           test -f dino_park/scenes/main.tscn
           test -f dino_park/scripts/main.gd
@@ -100,29 +105,29 @@ jobs:
             exit 1
           fi
 
-      - name: Export Parque Jurassico 2.0 Android APK
+      - name: Export Parque Jurassico 3D 2.1 Android APK
         shell: bash
         run: |
           set -euo pipefail
           GODOT="$RUNNER_TEMP/godot/Godot_v4.7.2-stable_linux.x86_64"
           mkdir -p dino_park/dist
-          "$GODOT" --headless --path dino_park --export-debug "Android" dist/Parque_Jurassico_3D_2.0.apk
-          test -s dino_park/dist/Parque_Jurassico_3D_2.0.apk
-          "$ANDROID_HOME/build-tools/35.0.1/aapt" dump badging dino_park/dist/Parque_Jurassico_3D_2.0.apk | head -n 5
+          "$GODOT" --headless --path dino_park --export-debug "Android" dist/Parque_Jurassico_3D_2.1.apk
+          test -s dino_park/dist/Parque_Jurassico_3D_2.1.apk
+          "$ANDROID_HOME/build-tools/35.0.1/aapt" dump badging dino_park/dist/Parque_Jurassico_3D_2.1.apk | head -n 5
 
       - name: Upload APK artifact
         uses: actions/upload-artifact@v4
         with:
-          name: Parque-Jurassico-3D-APK-v2.0
-          path: dino_park/dist/Parque_Jurassico_3D_2.0.apk
+          name: Parque-Jurassico-3D-APK-v2.1
+          path: dino_park/dist/Parque_Jurassico_3D_2.1.apk
           if-no-files-found: error
           retention-days: 30
 
       - name: Publish APK release download
         uses: softprops/action-gh-release@v2
         with:
-          tag_name: parque-jurassico-3d-v2.0-${{ github.run_number }}
-          name: Parque Jurassico 3D v2.0 - APK ${{ github.run_number }}
-          files: dino_park/dist/Parque_Jurassico_3D_2.0.apk
+          tag_name: parque-jurassico-3d-v2.1-${{ github.run_number }}
+          name: Parque Jurassico 3D v2.1 - APK ${{ github.run_number }}
+          files: dino_park/dist/Parque_Jurassico_3D_2.1.apk
           generate_release_notes: false
           fail_on_unmatched_files: true
