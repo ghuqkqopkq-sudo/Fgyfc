@@ -1,0 +1,1 @@
+restore editable Godot sources
