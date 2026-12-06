@@ -5,6 +5,7 @@ on:
   push:
     branches: [main, master]
     paths:
+      - 'dino_park/**'
       - '.github/workflows/build-dino-apk.yml'
 
 permissions:
@@ -28,6 +29,18 @@ jobs:
           tar -xJf "$RUNNER_TEMP/dino-park-source.tar.xz" -C "$GITHUB_WORKSPACE"
           test -f dino_park/project.godot
           test -f dino_park/scripts/main.gd
+          python3 - <<'PY'
+          from pathlib import Path
+          p = Path("dino_park/scripts/dino_factory.gd")
+          source = p.read_text()
+          old = "var mesh := ConeMesh.new()\\n\\tmesh.radius = radius\\n\\tmesh.height = height\\n\\tmesh.radial_segments = 12"
+          new = "var mesh := CylinderMesh.new()\\n\\tmesh.top_radius = 0.0\\n\\tmesh.bottom_radius = radius\\n\\tmesh.height = height\\n\\tmesh.radial_segments = 12"
+          if old not in source and "ConeMesh.new()" in source:
+              raise SystemExit("Could not patch cone primitive in dino_factory.gd")
+          if old in source:
+              source = source.replace(old, new, 1)
+              p.write_text(source)
+          PY
 
       - name: Set up Java 17
         uses: actions/setup-java@v4
