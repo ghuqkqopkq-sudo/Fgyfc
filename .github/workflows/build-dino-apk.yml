@@ -5,7 +5,6 @@ on:
   push:
     branches: [main, master]
     paths:
-      - 'dino_park/**'
       - '.github/workflows/build-dino-apk.yml'
 
 permissions:
@@ -103,7 +102,7 @@ jobs:
           set -euo pipefail
           GODOT="$RUNNER_TEMP/godot/Godot_v4.7.2-stable_linux.x86_64"
           mkdir -p dino_park/dist
-          "$GODOT" --headless --path dino_park --export-debug "Android" dino_park/dist/Parque_Jurassico_3D.apk
+          "$GODOT" --headless --path dino_park --export-debug "Android" dist/Parque_Jurassico_3D.apk
           test -s dino_park/dist/Parque_Jurassico_3D.apk
           "$ANDROID_HOME/build-tools/35.0.1/aapt" dump badging dino_park/dist/Parque_Jurassico_3D.apk | head -n 5
 
