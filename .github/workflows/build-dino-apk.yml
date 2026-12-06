@@ -33,13 +33,9 @@ jobs:
           from pathlib import Path
           p = Path("dino_park/scripts/dino_factory.gd")
           source = p.read_text()
-          old = "var mesh := ConeMesh.new()\\n\\tmesh.radius = radius\\n\\tmesh.height = height\\n\\tmesh.radial_segments = 12"
-          new = "var mesh := CylinderMesh.new()\\n\\tmesh.top_radius = 0.0\\n\\tmesh.bottom_radius = radius\\n\\tmesh.height = height\\n\\tmesh.radial_segments = 12"
-          if old not in source and "ConeMesh.new()" in source:
-              raise SystemExit("Could not patch cone primitive in dino_factory.gd")
-          if old in source:
-              source = source.replace(old, new, 1)
-              p.write_text(source)
+          source = source.replace("var mesh := ConeMesh.new()", "var mesh := CylinderMesh.new()", 1)
+          source = source.replace("mesh.radius = radius", "mesh.bottom_radius = radius" + chr(10) + chr(9) + "mesh.top_radius = 0.0", 1)
+          p.write_text(source)
           PY
 
       - name: Set up Java 17
