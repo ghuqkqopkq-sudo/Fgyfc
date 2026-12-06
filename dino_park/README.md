@@ -30,3 +30,7 @@ Projeto Android em Godot 4.7.2. A atualização 2.1 concentra-se em deixar as lu
 ## APK
 
 O workflow valida o projeto Godot, exporta para Android, verifica o pacote e publica o APK como artefato e Release. O APK de depuração é destinado à instalação e validação; distribuição comercial requer uma chave de lançamento própria.
+
+## Combate 2.1
+
+Animações de reação ao impacto, marcas discretas presas ao corpo e clarão curto no momento do acerto.
