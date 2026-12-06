@@ -91,7 +91,11 @@ jobs:
         run: |
           set -euo pipefail
           GODOT="$RUNNER_TEMP/godot/Godot_v4.7.2-stable_linux.x86_64"
-          "$GODOT" --headless --path dino_park --editor --quit
+          "$GODOT" --headless --path dino_park --editor --quit 2>&1 | tee "$RUNNER_TEMP/godot-import.log"
+          if grep -E "SCRIPT ERROR|Parse Error|Failed to load script" "$RUNNER_TEMP/godot-import.log"; then
+            echo "Godot reported a script validation error."
+            exit 1
+          fi
 
       - name: Export Android APK
         shell: bash
