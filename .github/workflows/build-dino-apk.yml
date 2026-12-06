@@ -1,0 +1,119 @@
+name: Build Parque Jurassico 3D APK
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main, master]
+    paths:
+      - 'dino_park/**'
+      - '.github/workflows/build-dino-apk.yml'
+
+permissions:
+  contents: write
+
+jobs:
+  build-android:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Restore native Godot project sources
+        shell: bash
+        run: |
+          set -euo pipefail
+          cat dino_park/source-*.b64 > "$RUNNER_TEMP/dino-park-source.tar.xz.b64"
+          base64 --decode "$RUNNER_TEMP/dino-park-source.tar.xz.b64" > "$RUNNER_TEMP/dino-park-source.tar.xz"
+          tar -tJf "$RUNNER_TEMP/dino-park-source.tar.xz" > /dev/null
+          tar -xJf "$RUNNER_TEMP/dino-park-source.tar.xz" -C "$GITHUB_WORKSPACE"
+          test -f dino_park/project.godot
+          test -f dino_park/scripts/main.gd
+
+      - name: Set up Java 17
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - name: Set up Android SDK
+        uses: android-actions/setup-android@v4
+
+      - name: Install Android export dependencies
+        shell: bash
+        run: |
+          set -euo pipefail
+          yes | sdkmanager --licenses
+          sdkmanager "platform-tools" "platforms;android-35" "build-tools;35.0.1" "cmdline-tools;latest" "cmake;3.10.2.4988404" "ndk;28.1.13356709"
+
+      - name: Download Godot 4.7.2 and Android export templates
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p "$RUNNER_TEMP/godot" "$HOME/.local/share/godot/export_templates/4.7.2.stable"
+          cd "$RUNNER_TEMP/godot"
+          curl -fL --retry 3 -o godot.zip "https://github.com/godotengine/godot/releases/download/4.7.2-stable/Godot_v4.7.2-stable_linux.x86_64.zip"
+          curl -fL --retry 3 -o templates.tpz "https://github.com/godotengine/godot/releases/download/4.7.2-stable/Godot_v4.7.2-stable_export_templates.tpz"
+          unzip -q godot.zip
+          chmod +x Godot_v4.7.2-stable_linux.x86_64
+          mkdir -p "$RUNNER_TEMP/godot/template_unpack"
+          unzip -q templates.tpz -d "$RUNNER_TEMP/godot/template_unpack"
+          template_dir="$HOME/.local/share/godot/export_templates/4.7.2.stable"
+          find "$RUNNER_TEMP/godot/template_unpack" -type f \( -name 'android_debug.apk' -o -name 'android_release.apk' -o -name 'android_source.zip' \) -exec cp {} "$template_dir/" \;
+          printf '4.7.2.stable' > "$template_dir/version.txt"
+          test -s "$template_dir/android_debug.apk"
+          test -s "$template_dir/android_release.apk"
+
+      - name: Configure Android SDK paths and debug signing
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p "$HOME/.config/godot" "$HOME/.android"
+          cat > "$HOME/.config/godot/editor_settings-4.tres" <<SETTINGS
+          [gd_resource type="EditorSettings" format=3]
+          [resource]
+          export/android/android_sdk_path = "$ANDROID_HOME"
+          export/android/java_sdk_path = "$JAVA_HOME"
+          SETTINGS
+          keytool -genkeypair -noprompt -v \
+            -keystore "$HOME/.android/debug.keystore" \
+            -storepass android -alias androiddebugkey -keypass android \
+            -dname "CN=Android Debug,O=Android,C=US" \
+            -keyalg RSA -keysize 2048 -validity 10000
+          echo "GODOT_ANDROID_KEYSTORE_DEBUG_PATH=$HOME/.android/debug.keystore" >> "$GITHUB_ENV"
+          echo "GODOT_ANDROID_KEYSTORE_DEBUG_USER=androiddebugkey" >> "$GITHUB_ENV"
+          echo "GODOT_ANDROID_KEYSTORE_DEBUG_PASSWORD=android" >> "$GITHUB_ENV"
+
+      - name: Import and validate the Godot project
+        shell: bash
+        run: |
+          set -euo pipefail
+          GODOT="$RUNNER_TEMP/godot/Godot_v4.7.2-stable_linux.x86_64"
+          "$GODOT" --headless --path dino_park --editor --quit
+
+      - name: Export Android APK
+        shell: bash
+        run: |
+          set -euo pipefail
+          GODOT="$RUNNER_TEMP/godot/Godot_v4.7.2-stable_linux.x86_64"
+          mkdir -p dino_park/dist
+          "$GODOT" --headless --path dino_park --export-debug "Android" dino_park/dist/Parque_Jurassico_3D.apk
+          test -s dino_park/dist/Parque_Jurassico_3D.apk
+          "$ANDROID_HOME/build-tools/35.0.1/aapt" dump badging dino_park/dist/Parque_Jurassico_3D.apk | head -n 5
+
+      - name: Upload APK artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: Parque-Jurassico-3D-APK
+          path: dino_park/dist/Parque_Jurassico_3D.apk
+          if-no-files-found: error
+          retention-days: 30
+
+      - name: Publish APK release download
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: parque-jurassico-3d-${{ github.run_number }}
+          name: Parque Jurássico 3D - APK ${{ github.run_number }}
+          files: dino_park/dist/Parque_Jurassico_3D.apk
+          generate_release_notes: false
+          fail_on_unmatched_files: true
