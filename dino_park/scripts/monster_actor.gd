@@ -239,7 +239,7 @@ func _process(delta: float) -> void:
 		side_head_r.rotation.x += sin(animation_clock * 1.15 + 0.9) * 0.025
 		side_head_r.rotation.z += sin(animation_clock * 0.8 + 0.7) * 0.018
 
-	if action_clock >= action_duration and animation_name != "idle" and animation_name != "walk" and animation_name != "run" and animation_name != "charge":
+	if action_clock >= action_duration and animation_name != "idle" and animation_name != "walk" and animation_name != "run":
 		if animation_name == "fall":
 			knocked_down = true
 		elif animation_name != "fall":
