@@ -1,0 +1,133 @@
+name: Build Dark Creatures Arena 2D Android APK
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [dark-creatures-2d]
+    paths:
+      - 'build/dark-creatures-2d-source-ready.txt'
+      - '.github/workflows/build-dark-creatures-2d-apk.yml'
+
+permissions:
+  contents: write
+
+jobs:
+  build-android:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Reconstruct and validate the 2D source archive
+        shell: bash
+        run: |
+          set -euo pipefail
+          cat \
+            build/dark-creatures-2d-xz-00.b64 build/dark-creatures-2d-xz-01.b64 build/dark-creatures-2d-xz-02.b64 build/dark-creatures-2d-xz-03.b64 build/dark-creatures-2d-xz-04.b64 build/dark-creatures-2d-xz-05.b64 build/dark-creatures-2d-xz-06.b64 build/dark-creatures-2d-xz-07.b64 build/dark-creatures-2d-xz-08.b64 build/dark-creatures-2d-xz-09.b64 \
+            build/dark-creatures-2d-xz-10.b64 build/dark-creatures-2d-xz-11.b64 build/dark-creatures-2d-xz-12.b64 build/dark-creatures-2d-xz-13.b64 build/dark-creatures-2d-xz-14.b64 build/dark-creatures-2d-xz-15.b64 build/dark-creatures-2d-xz-16.b64 build/dark-creatures-2d-xz-17.b64 build/dark-creatures-2d-xz-18.b64 build/dark-creatures-2d-xz-19.b64 \
+            build/dark-creatures-2d-xz-20.b64 build/dark-creatures-2d-xz-21.b64 build/dark-creatures-2d-xz-22.b64 build/dark-creatures-2d-xz-23.b64 build/dark-creatures-2d-xz-24.b64 build/dark-creatures-2d-xz-25.b64 build/dark-creatures-2d-xz-26.b64 build/dark-creatures-2d-xz-27.b64 build/dark-creatures-2d-xz-28.b64 build/dark-creatures-2d-xz-29.b64 \
+            build/dark-creatures-2d-xz-30.b64 build/dark-creatures-2d-xz-31.b64 build/dark-creatures-2d-xz-32.b64 build/dark-creatures-2d-xz-33.b64 build/dark-creatures-2d-xz-34.b64 build/dark-creatures-2d-xz-35.b64 build/dark-creatures-2d-xz-36.b64 build/dark-creatures-2d-xz-37.b64 build/dark-creatures-2d-xz-38.b64 build/dark-creatures-2d-xz-39.b64 \
+            build/dark-creatures-2d-xz-40.b64 build/dark-creatures-2d-xz-41.b64 build/dark-creatures-2d-xz-42.b64 build/dark-creatures-2d-xz-43.b64 build/dark-creatures-2d-xz-44.b64 build/dark-creatures-2d-xz-45.b64 \
+            > "$RUNNER_TEMP/dark-creatures-2d.tar.xz.b64"
+          base64 --decode "$RUNNER_TEMP/dark-creatures-2d.tar.xz.b64" > "$RUNNER_TEMP/dark-creatures-2d.tar.xz"
+          xz -t "$RUNNER_TEMP/dark-creatures-2d.tar.xz"
+          tar -tJf "$RUNNER_TEMP/dark-creatures-2d.tar.xz" > /dev/null
+          tar -xJf "$RUNNER_TEMP/dark-creatures-2d.tar.xz" -C "$GITHUB_WORKSPACE"
+          test -f dark_creatures_2d/project.godot
+          test -f dark_creatures_2d/scenes/main.tscn
+          test -f dark_creatures_2d/scripts/main.gd
+          test -f dark_creatures_2d/scripts/monster_actor.gd
+          test -f dark_creatures_2d/scripts/human_npc.gd
+          test -s dark_creatures_2d/assets/app_icon.png
+
+      - name: Set up Java 17
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - name: Set up Android SDK
+        uses: android-actions/setup-android@v4
+
+      - name: Install Android export dependencies
+        shell: bash
+        run: |
+          set -euo pipefail
+          set +o pipefail
+          yes | sdkmanager --licenses
+          set -o pipefail
+          sdkmanager "platform-tools" "platforms;android-35" "build-tools;35.0.1" "cmdline-tools;latest" "cmake;3.10.2.4988404" "ndk;28.1.13356709"
+
+      - name: Download Godot and Android export templates
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p "$RUNNER_TEMP/godot" "$HOME/.local/share/godot/export_templates/4.7.2.stable"
+          cd "$RUNNER_TEMP/godot"
+          curl -fL --retry 3 -o godot.zip "https://github.com/godotengine/godot/releases/download/4.7.2-stable/Godot_v4.7.2-stable_linux.x86_64.zip"
+          curl -fL --retry 3 -o templates.tpz "https://github.com/godotengine/godot/releases/download/4.7.2-stable/Godot_v4.7.2-stable_export_templates.tpz"
+          unzip -q godot.zip
+          chmod +x Godot_v4.7.2-stable_linux.x86_64
+          mkdir -p "$RUNNER_TEMP/godot/template_unpack"
+          unzip -q templates.tpz -d "$RUNNER_TEMP/godot/template_unpack"
+          template_dir="$HOME/.local/share/godot/export_templates/4.7.2.stable"
+          find "$RUNNER_TEMP/godot/template_unpack" -type f \( -name 'android_debug.apk' -o -name 'android_release.apk' -o -name 'android_source.zip' \) -exec cp {} "$template_dir/" \;
+          printf '4.7.2.stable' > "$template_dir/version.txt"
+          test -s "$template_dir/android_debug.apk"
+          test -s "$template_dir/android_release.apk"
+
+      - name: Configure Android SDK and debug signing
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p "$HOME/.config/godot" "$HOME/.android"
+          cat > "$HOME/.config/godot/editor_settings-4.tres" <<SETTINGS
+          [gd_resource type="EditorSettings" format=3]
+          [resource]
+          export/android/android_sdk_path = "$ANDROID_HOME"
+          export/android/java_sdk_path = "$JAVA_HOME"
+          SETTINGS
+          keytool -genkeypair -noprompt -v -keystore "$HOME/.android/debug.keystore" -storepass android -alias androiddebugkey -keypass android -dname "CN=Android Debug,O=Android,C=US" -keyalg RSA -keysize 2048 -validity 10000
+          echo "GODOT_ANDROID_KEYSTORE_DEBUG_PATH=$HOME/.android/debug.keystore" >> "$GITHUB_ENV"
+          echo "GODOT_ANDROID_KEYSTORE_DEBUG_USER=androiddebugkey" >> "$GITHUB_ENV"
+          echo "GODOT_ANDROID_KEYSTORE_DEBUG_PASSWORD=android" >> "$GITHUB_ENV"
+
+      - name: Import and validate 2D Godot project
+        shell: bash
+        run: |
+          set -euo pipefail
+          GODOT="$RUNNER_TEMP/godot/Godot_v4.7.2-stable_linux.x86_64"
+          "$GODOT" --headless --path dark_creatures_2d --editor --quit 2>&1 | tee "$RUNNER_TEMP/godot-2d-import.log"
+          if grep -E "SCRIPT ERROR|Parse Error|Failed to load script" "$RUNNER_TEMP/godot-2d-import.log"; then
+            echo "Godot reported a script validation error."
+            exit 1
+          fi
+
+      - name: Export Android APK
+        shell: bash
+        run: |
+          set -euo pipefail
+          GODOT="$RUNNER_TEMP/godot/Godot_v4.7.2-stable_linux.x86_64"
+          mkdir -p dark_creatures_2d/dist
+          "$GODOT" --headless --path dark_creatures_2d --export-debug "Android" dist/Dark_Creatures_Arena_2D.apk
+          test -s dark_creatures_2d/dist/Dark_Creatures_Arena_2D.apk
+          unzip -t dark_creatures_2d/dist/Dark_Creatures_Arena_2D.apk >/dev/null
+          "$ANDROID_HOME/build-tools/35.0.1/aapt" dump badging dark_creatures_2d/dist/Dark_Creatures_Arena_2D.apk | head -n 8
+
+      - name: Upload APK artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: Dark-Creatures-Arena-2D-APK
+          path: dark_creatures_2d/dist/Dark_Creatures_Arena_2D.apk
+          if-no-files-found: error
+          retention-days: 30
+
+      - name: Publish APK release
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: dark-creatures-arena-2d-v0.2-${{ github.run_number }}
+          name: Dark Creatures Arena 2D v0.2 - APK ${{ github.run_number }}
+          files: dark_creatures_2d/dist/Dark_Creatures_Arena_2D.apk
+          generate_release_notes: false
+          fail_on_unmatched_files: true
