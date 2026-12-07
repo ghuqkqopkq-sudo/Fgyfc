@@ -28,7 +28,7 @@ jobs:
             cat build/dark-creatures-source-00.b64 build/dark-creatures-source-01.b64 build/dark-creatures-source-02.b64 build/dark-creatures-source-03.b64 build/dark-creatures-source-04.b64 build/dark-creatures-source-05-a.b64 build/dark-creatures-source-05-b-1.b64 build/dark-creatures-source-05-b-2.b64 build/dark-creatures-source-05-b-3.b64 build/dark-creatures-source-05-b-4fix.b64 build/dark-creatures-source-05-c.b64 build/dark-creatures-source-05-d1.b64 build/dark-creatures-source-05-d2.b64 build/dark-creatures-source-05-e1.b64 build/dark-creatures-source-05-e2.b64 build/dark-creatures-source-06.b64 > "$RUNNER_TEMP/dark-creatures-source.zip.b64"
             base64 --decode "$RUNNER_TEMP/dark-creatures-source.zip.b64" > "$RUNNER_TEMP/dark-creatures-source.zip"
             unzip -t "$RUNNER_TEMP/dark-creatures-source.zip" >/dev/null
-            unzip -q "$RUNNER_TEMP/dark-creatures-source.zip" -d "$GITHUB_WORKSPACE"
+            unzip -oq "$RUNNER_TEMP/dark-creatures-source.zip" -d "$GITHUB_WORKSPACE" -x ".github/workflows/build-dark-creatures-apk.yml"
           fi
           test -f dark_creatures/project.godot
           test -f dark_creatures/scenes/main.tscn
