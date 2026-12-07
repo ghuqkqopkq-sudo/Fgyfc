@@ -13,8 +13,8 @@ func play_action(action: String) -> void:
 	action_clock = 0.0
 	if action == "special":
 		action_duration = 1.16
-	elif action == "bite" or action == "claw":
-		action_duration = 0.78
+	elif action == "bite" or action == "claw" or action == "kick":
+		action_duration = 0.84
 	elif action == "roar":
 		action_duration = 1.28
 	elif action == "hit":
@@ -183,6 +183,23 @@ func _process(delta: float) -> void:
 			right_elbow.rotation.z = -0.42 * pulse
 		if tail != null:
 			tail.rotation.y = -0.28 * pulse
+
+	# Kick: the creature braces with its long arms and drives one leg forward.
+	elif animation_name == "kick":
+		body.position.y = -0.035 * pulse
+		body.rotation.z = -0.12 * pulse
+		if left_arm != null:
+			left_arm.rotation.z = -0.28 * pulse
+		if right_arm != null:
+			right_arm.rotation.z = -0.28 * pulse
+		if left_leg != null:
+			left_leg.rotation.z = -1.05 * pulse
+		if right_leg != null:
+			right_leg.rotation.z = 0.22 * pulse
+		if tail != null:
+			tail.rotation.y = -0.34 * pulse
+		if tail_mid != null:
+			tail_mid.rotation.y = 0.18 * pulse
 
 	# Tail strike: a fast wave travels from the tail base to the pointed tip.
 	elif animation_name == "special":
