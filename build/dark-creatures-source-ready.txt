@@ -1,1 +1,2 @@
 Source archive verified against the local Dark Creatures Arena project ZIP. The workflow may now decode, validate, and build this project for Android.
+Archive extraction now excludes the active GitHub Actions workflow file.
