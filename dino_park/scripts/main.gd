@@ -39,7 +39,7 @@ var visitors: int = 12
 var keeper_count: int = 1
 var food_stock: int = 8
 var reputation: int = 10
-var owned_cards: Dictionary = {"triceratops": 1, "raptor": 1}
+var owned_cards: Dictionary = {"triceratops": 1, "raptor": 1, "horror_serpent": 1}
 var selected_species: String = "triceratops"
 var place_species_id: String = ""
 var build_material: String = "wood"
@@ -425,6 +425,7 @@ func _create_fence_segment(from: Vector3, to: Vector3, material_name: String, ga
 	placed_structures.append(fence)
 
 func _create_starting_animals() -> void:
+	var serpent_present: bool = false
 	if saved_park_dinos.is_empty():
 		_spawn_park_dinosaur("triceratops", Vector3(-2.1, 0.0, -1.1))
 		_spawn_park_dinosaur("raptor", Vector3(2.0, 0.0, 1.3))
@@ -433,11 +434,16 @@ func _create_starting_animals() -> void:
 			var species_id: String = str(saved_animal.get("species", "triceratops"))
 			if DinoFactory.species_data().has(species_id):
 				_spawn_park_dinosaur(species_id, saved_animal.get("position", Vector3.ZERO), float(saved_animal.get("hunger", 15.0)), float(saved_animal.get("health", 100.0)))
+				if species_id == "horror_serpent":
+					serpent_present = true
+	if not serpent_present and int(owned_cards.get("horror_serpent", 0)) > 0:
+		_spawn_park_dinosaur("horror_serpent", Vector3(0.0, 0.0, -3.5))
 
 func _spawn_park_dinosaur(species_id: String, position: Vector3, hunger: float = 15.0, health: float = 100.0) -> Node3D:
 	var actor: Node3D = DinoFactory.create_dinosaur(species_id)
 	actor.position = position
-	actor.scale = Vector3.ONE * (1.0 if species_id != "tyrannosaurus" else 1.18)
+	var species_data: Dictionary = DinoFactory.get_data(species_id)
+	actor.scale = Vector3.ONE * float(species_data.get("world_scale", 1.18 if species_id == "tyrannosaurus" else 1.0))
 	park_root.add_child(actor)
 	var target: Vector3 = Vector3(rng.randf_range(-4.0, 4.0), 0.0, rng.randf_range(-4.0, 4.0))
 	var animal: Dictionary = {"actor": actor, "species": species_id, "target": target, "timer": rng.randf_range(2.0, 6.0), "hunger": hunger, "health": health}
@@ -832,7 +838,7 @@ func _add_card_panel(species_id: String, locked: bool = false) -> void:
 	preview_camera.current = true
 	preview_camera.look_at(Vector3(0.0, 1.45, 0.0), Vector3.UP)
 	var preview_dino: Node3D = DinoFactory.create_dinosaur(species_id)
-	preview_dino.scale = Vector3.ONE * (0.49 if species_id != "tyrannosaurus" and species_id != "brachiosaurus" else 0.42)
+	preview_dino.scale = Vector3.ONE * float(data.get("preview_scale", 0.49 if species_id != "tyrannosaurus" and species_id != "brachiosaurus" else 0.42))
 	preview_dino.rotation.y = -0.18
 	preview_dino.position = Vector3(0.0, -0.12, 0.0)
 	preview_world.add_child(preview_dino)
@@ -896,7 +902,7 @@ func _show_page(page: String) -> void:
 		menu_panel.visible = false
 
 func _render_cards_page() -> void:
-	panel_title.text = "COLEÇÃO DE DINOSSAUROS"
+	panel_title.text = "COLEÇÃO DE CRIATURAS"
 	_clear_panel()
 	_add_page_label("Cada criatura possui sua própria carta, atributos e estilo de combate. Capturas são limitadas ao seu nível atual.", 14)
 	var pack_row: HBoxContainer = HBoxContainer.new()
@@ -909,9 +915,9 @@ func _render_cards_page() -> void:
 	pack_button.custom_minimum_size.x = 170.0
 	pack_button.pressed.connect(_capture_card)
 	pack_row.add_child(pack_button)
-	_add_page_label("DINOSSAUROS DISPONÍVEIS", 15, Color(0.71, 0.85, 0.68))
+	_add_page_label("DINOSSAUROS E ENTIDADES DISPONÍVEIS", 15, Color(0.71, 0.85, 0.68))
 	var species: Dictionary = DinoFactory.species_data()
-	var order: Array[String] = ["triceratops", "raptor", "stegosaurus", "allosaurus", "brachiosaurus", "pteranodon", "tyrannosaurus", "mosasaurus", "ankylosaurus", "spinosaurus"]
+	var order: Array[String] = ["triceratops", "raptor", "stegosaurus", "allosaurus", "brachiosaurus", "pteranodon", "tyrannosaurus", "mosasaurus", "ankylosaurus", "spinosaurus", "horror_serpent", "horror_horned", "horror_loom", "horror_twins", "horror_watcher"]
 	for species_id: String in order:
 		var data: Dictionary = species[species_id]
 		var locked: bool = level < int(data["level"])
@@ -996,7 +1002,7 @@ func _render_battle_setup() -> void:
 	_add_page_label("Escolha a criatura que vai controlar e o adversário. A batalha acontece em tempo real, com movimento livre e comandos na parte inferior da tela.", 14)
 	_add_page_label("SEU DINOSSAURO", 15, Color(0.74, 0.86, 0.69))
 	var all: Dictionary = DinoFactory.species_data()
-	for species_id: String in ["triceratops", "raptor", "stegosaurus", "allosaurus", "brachiosaurus", "pteranodon", "tyrannosaurus", "mosasaurus", "ankylosaurus", "spinosaurus"]:
+	for species_id: String in ["triceratops", "raptor", "stegosaurus", "allosaurus", "brachiosaurus", "pteranodon", "tyrannosaurus", "mosasaurus", "ankylosaurus", "spinosaurus", "horror_serpent", "horror_horned", "horror_loom", "horror_twins", "horror_watcher"]:
 		if int(owned_cards.get(species_id, 0)) <= 0 or level < int(all[species_id]["level"]):
 			continue
 		var choice: Button = _make_button(str(all[species_id]["name"]) + ("  [SELECIONADO]" if selected_battle_species == species_id else ""), 13, selected_battle_species == species_id)
@@ -1007,7 +1013,7 @@ func _render_battle_setup() -> void:
 		)
 		panel_content.add_child(choice)
 	_add_page_label("ADVERSÁRIO", 15, Color(0.74, 0.86, 0.69))
-	for species_id: String in ["raptor", "allosaurus", "stegosaurus", "triceratops", "brachiosaurus", "pteranodon", "tyrannosaurus", "mosasaurus", "ankylosaurus", "spinosaurus"]:
+	for species_id: String in ["raptor", "allosaurus", "stegosaurus", "triceratops", "brachiosaurus", "pteranodon", "tyrannosaurus", "mosasaurus", "ankylosaurus", "spinosaurus", "horror_serpent", "horror_horned", "horror_loom", "horror_twins", "horror_watcher"]:
 		var data: Dictionary = all[species_id]
 		if level < int(data["level"]):
 			continue
@@ -1148,6 +1154,14 @@ func _capture_card() -> void:
 	if level >= 5:
 		pool.append("ankylosaurus")
 		pool.append("spinosaurus")
+		pool.append("horror_watcher")
+	if level >= 4:
+		pool.append("horror_twins")
+	if level >= 3:
+		pool.append("horror_loom")
+	if level >= 2:
+		pool.append("horror_horned")
+	pool.append("horror_serpent")
 	var species_id: String = pool[rng.randi_range(0, pool.size() - 1)]
 	owned_cards[species_id] = int(owned_cards.get(species_id, 0)) + 1
 	_add_xp(15)
@@ -1344,6 +1358,8 @@ func _start_battle() -> void:
 	battle_enemy = DinoFactory.create_dinosaur(battle_enemy_id)
 	battle_player.name = "PlayerDinosaur"
 	battle_enemy.name = "EnemyDinosaur"
+	battle_player.scale = Vector3.ONE * float(player_data.get("world_scale", 1.0))
+	battle_enemy.scale = Vector3.ONE * float(enemy_data.get("world_scale", 1.0))
 	battle_player.position = Vector3(-4.2, 0.0, 0.0)
 	battle_enemy.position = Vector3(4.2, 0.0, 0.0)
 	battle_player.rotation.y = 0.0
@@ -1645,6 +1661,9 @@ func _load_save() -> void:
 	var cards: Variant = config.get_value("collection", "owned_cards", owned_cards)
 	if cards is Dictionary:
 		owned_cards = cards
+	# Existing save files receive the first new creature without losing progress.
+	if not owned_cards.has("horror_serpent"):
+		owned_cards["horror_serpent"] = 1
 	keeper_count = int(config.get_value("staff", "keepers", keeper_count))
 	var fence_data: Variant = config.get_value("park", "custom_fences", [])
 	if fence_data is Array:
