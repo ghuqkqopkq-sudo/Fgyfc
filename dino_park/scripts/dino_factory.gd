@@ -1,9 +1,10 @@
 extends RefCounted
 
 const ACTOR_SCRIPT: Script = preload("res://scripts/dino_actor.gd")
+const MONSTER_FACTORY: Script = preload("res://scripts/monster_factory.gd")
 
 static func species_data() -> Dictionary:
-	return {
+	var data: Dictionary = {
 		"triceratops": {"name":"Triceratops", "class":"HERBÍVORO", "level":1, "health":145.0, "attack":18.0, "defense":17.0, "speed":10.0, "color":Color(0.37,0.43,0.26), "light":Color(0.65,0.63,0.37), "special":"Investida dos três chifres", "moves":["Cabeçada", "Chifrada lateral", "Investida"], "description":"Um herbívoro robusto. Usa o escudo ósseo e os três chifres para afastar predadores."},
 		"raptor": {"name":"Velociraptor", "class":"CARNÍVORO", "level":1, "health":98.0, "attack":23.0, "defense":9.0, "speed":22.0, "color":Color(0.32,0.35,0.29), "light":Color(0.70,0.53,0.27), "special":"Salto predador", "moves":["Mordida", "Corte das garras", "Salto predador"], "description":"Predador pequeno, inteligente e veloz. Ataca em sequências e tenta alcançar o flanco."},
 		"stegosaurus": {"name":"Stegosaurus", "class":"HERBÍVORO", "level":2, "health":174.0, "attack":25.0, "defense":22.0, "speed":8.0, "color":Color(0.34,0.43,0.30), "light":Color(0.84,0.48,0.20), "special":"Cauda com espigões", "moves":["Pisoteio", "Balanço da cauda", "Espigões"], "description":"Placas dorsais e cauda armada. Lento, mas difícil de derrubar."},
@@ -15,6 +16,8 @@ static func species_data() -> Dictionary:
 		"ankylosaurus": {"name":"Ankylosaurus", "class":"HERBÍVORO", "level":5, "health":215.0, "attack":26.0, "defense":27.0, "speed":7.0, "color":Color(0.35,0.40,0.28), "light":Color(0.62,0.57,0.39), "special":"Clava blindada", "moves":["Cabeçada", "Pisoteio", "Clava blindada"], "description":"Herbívoro protegido por placas e uma clava óssea na cauda."},
 		"spinosaurus": {"name":"Spinosaurus", "class":"CARNÍVORO", "level":5, "health":205.0, "attack":32.0, "defense":17.0, "speed":13.0, "color":Color(0.32,0.37,0.31), "light":Color(0.75,0.43,0.24), "special":"Arrancada do pântano", "moves":["Mordida", "Garras", "Arrancada do pântano"], "description":"Grande predador semiaquático, reconhecido pela vela dorsal."}
 	}
+	data.merge(MONSTER_FACTORY.species_data(), true)
+	return data
 
 static func get_data(species_id: String) -> Dictionary:
 	var all: Dictionary = species_data()
@@ -99,6 +102,8 @@ static func add_horn(parent: Node3D, label: String, base: Vector3, direction: Ve
 	add_segment(parent, label, base, tip, radius, 0.012, material)
 
 static func create_dinosaur(species_id: String) -> Node3D:
+	if MONSTER_FACTORY.is_creature(species_id):
+		return MONSTER_FACTORY.create_creature(species_id)
 	var data: Dictionary = get_data(species_id)
 	var actor: Node3D = ACTOR_SCRIPT.new() as Node3D
 	actor.name = str(data["name"]).replace(" ", "")
