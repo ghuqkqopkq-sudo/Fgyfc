@@ -702,7 +702,9 @@ func _create_battle_controls() -> void:
 	root_row.add_child(action_grid)
 	var moves: Array = DinoFactory.get_data(battle_player_id)["moves"]
 	_add_battle_action(action_grid, str(moves[0]).to_upper(), "bite")
-	_add_battle_action(action_grid, str(moves[1]).to_upper(), "claw")	
+	_add_battle_action(action_grid, str(moves[1]).to_upper(), "claw")
+	if battle_player_id.begins_with("horror_"):
+		_add_battle_action(action_grid, "CHUTE", "kick")
 	_add_battle_action(action_grid, str(moves[2]).to_upper(), "special")
 	_add_battle_action(action_grid, "ESQUIVAR", "dodge")
 	battle_controls_panel.visible = false
@@ -1490,10 +1492,12 @@ func _update_battle(delta: float) -> void:
 			battle_enemy.call("play_action", "idle")
 			if battle_enemy_cooldown <= 0.0:
 				var enemy_data: Dictionary = DinoFactory.get_data(battle_enemy_id)
-				var move_index: int = rng.randi_range(0, 2)
-				var enemy_animation: String = ["bite", "claw", "special"][move_index]
-				battle_enemy_attack_name = str(enemy_data["moves"][move_index])
-				battle_enemy_attack_multiplier = 1.3 if move_index == 2 else 0.9 if move_index == 1 else 1.0
+				var horror_enemy: bool = battle_enemy_id.begins_with("horror_")
+				var move_index: int = rng.randi_range(0, 3 if horror_enemy else 2)
+				var enemy_animation: String = (["bite", "claw", "kick", "special"] if horror_enemy else ["bite", "claw", "special"])[move_index]
+				var enemy_names: Array = [str(enemy_data["moves"][0]), "Golpe dos braços", "Chute", str(enemy_data["special"])] if horror_enemy else enemy_data["moves"]
+				battle_enemy_attack_name = str(enemy_names[move_index])
+				battle_enemy_attack_multiplier = 1.3 if enemy_animation == "special" else 0.92 if enemy_animation == "kick" else 0.9 if enemy_animation == "claw" else 1.0
 				battle_enemy_windup = 0.78
 				battle_enemy.call("play_action", enemy_animation)
 				battle_enemy_status = "O adversário prepara: " + battle_enemy_attack_name + ". DESVIE!"
@@ -1523,7 +1527,11 @@ func _player_battle_action(action: String) -> void:
 	if action == "claw":
 		multiplier = 0.82 if battle_player_id == "raptor" or battle_player_id == "allosaurus" else 0.64
 		animation = "claw"
-		attack_name = "Ataque de garras"
+		attack_name = "Golpe dos braços" if battle_player_id.begins_with("horror_") else "Ataque de garras"
+	elif action == "kick":
+		multiplier = 0.92
+		animation = "kick"
+		attack_name = "Chute"
 	elif action == "special":
 		if battle_special_charge < 1.0:
 			_notify("Ataque especial carregando: " + str(int(battle_special_charge * 100.0)) + "%.")
