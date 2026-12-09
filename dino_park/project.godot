@@ -2,6 +2,7 @@
 config_version=5
 
 [application]
+config/icon="res://assets/app_icon.png"
 config/name="Parque Jurassico 3D - ALFA 1.0.0"
 config/description="ALFA 1.0.0: parque 3D com personagem controlavel, construcao, criaturas, batalhas e salvamento automatico."
 run/main_scene="res://scenes/main.tscn"
