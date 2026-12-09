@@ -1,0 +1,82 @@
+[gd_scene load_steps=10 format=3]
+
+[ext_resource type="Script" path="res://scripts/systems/park_ranger_controller.gd" id="1_controller"]
+[ext_resource type="Material" path="res://assets/materials/ranger_uniform.tres" id="2_uniform"]
+[ext_resource type="Material" path="res://assets/materials/ranger_skin.tres" id="3_skin"]
+[ext_resource type="Material" path="res://assets/materials/ranger_gear.tres" id="4_gear"]
+
+[sub_resource type="CapsuleShape3D" id="RangerCollider"]
+radius = 0.38
+height = 1.8
+
+[sub_resource type="CapsuleMesh" id="TorsoMesh"]
+radius = 0.31
+height = 0.96
+
+[sub_resource type="SphereMesh" id="HeadMesh"]
+radius = 0.22
+height = 0.44
+
+[sub_resource type="CapsuleMesh" id="LimbMesh"]
+radius = 0.12
+height = 0.62
+
+[sub_resource type="BoxMesh" id="PackMesh"]
+size = Vector3(0.42, 0.5, 0.22)
+
+[sub_resource type="CylinderMesh" id="HatMesh"]
+top_radius = 0.14
+bottom_radius = 0.2
+height = 0.09
+
+[node name="ParkRanger" type="CharacterBody3D"]
+floor_snap_length = 0.45
+script = ExtResource("1_controller")
+
+[node name="BodyCollider" type="CollisionShape3D" parent="."]
+position = Vector3(0, 0.9, 0)
+shape = SubResource("RangerCollider")
+
+[node name="Visuals" type="Node3D" parent="."]
+
+[node name="Torso" type="MeshInstance3D" parent="Visuals"]
+position = Vector3(0, 0.96, 0)
+mesh = SubResource("TorsoMesh")
+material_override = ExtResource("2_uniform")
+
+[node name="Head" type="MeshInstance3D" parent="Visuals"]
+position = Vector3(0, 1.63, 0)
+mesh = SubResource("HeadMesh")
+material_override = ExtResource("3_skin")
+
+[node name="Hat" type="MeshInstance3D" parent="Visuals"]
+position = Vector3(0, 1.87, 0)
+mesh = SubResource("HatMesh")
+material_override = ExtResource("2_uniform")
+
+[node name="LeftArm" type="MeshInstance3D" parent="Visuals"]
+position = Vector3(-0.38, 0.98, 0)
+rotation_degrees = Vector3(0, 0, 14)
+mesh = SubResource("LimbMesh")
+material_override = ExtResource("2_uniform")
+
+[node name="RightArm" type="MeshInstance3D" parent="Visuals"]
+position = Vector3(0.38, 0.98, 0)
+rotation_degrees = Vector3(0, 0, -14)
+mesh = SubResource("LimbMesh")
+material_override = ExtResource("2_uniform")
+
+[node name="Backpack" type="MeshInstance3D" parent="Visuals"]
+position = Vector3(0, 0.98, 0.29)
+mesh = SubResource("PackMesh")
+material_override = ExtResource("4_gear")
+
+[node name="LeftLeg" type="MeshInstance3D" parent="Visuals"]
+position = Vector3(-0.16, 0.35, 0)
+mesh = SubResource("LimbMesh")
+material_override = ExtResource("4_gear")
+
+[node name="RightLeg" type="MeshInstance3D" parent="Visuals"]
+position = Vector3(0.16, 0.35, 0)
+mesh = SubResource("LimbMesh")
+material_override = ExtResource("4_gear")

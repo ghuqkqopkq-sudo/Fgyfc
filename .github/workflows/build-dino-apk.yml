@@ -1,4 +1,4 @@
-name: Build Parque Jurassico 3D APK v2.1
+name: Build Parque Jurassico 3D ALFA 1.0.0 APK
 
 on:
   workflow_dispatch:
@@ -111,14 +111,14 @@ jobs:
           set -euo pipefail
           GODOT="$RUNNER_TEMP/godot/Godot_v4.7.2-stable_linux.x86_64"
           mkdir -p dino_park/dist
-          "$GODOT" --headless --path dino_park --export-debug "Android" dist/Parque_Jurassico_3D_2.1.apk
+          "$GODOT" --headless --path dino_park --export-debug "Android" dist/Parque_Jurassico_ALFA_1.0.0.apk
           test -s dino_park/dist/Parque_Jurassico_3D_2.1.apk
           "$ANDROID_HOME/build-tools/35.0.1/aapt" dump badging dino_park/dist/Parque_Jurassico_3D_2.1.apk | head -n 5
 
       - name: Upload APK artifact
         uses: actions/upload-artifact@v4
         with:
-          name: Parque-Jurassico-3D-APK-v2.1
+          name: Parque-Jurassico-ALFA-1.0.0-APK
           path: dino_park/dist/Parque_Jurassico_3D_2.1.apk
           if-no-files-found: error
           retention-days: 30
@@ -126,8 +126,8 @@ jobs:
       - name: Publish APK release download
         uses: softprops/action-gh-release@v2
         with:
-          tag_name: parque-jurassico-3d-v2.1-${{ github.run_number }}
-          name: Parque Jurassico 3D v2.1 - APK ${{ github.run_number }}
+          tag_name: parque-jurassico-alfa-1.0.0-${{ github.run_number }}
+          name: Parque Jurassico 3D ALFA 1.0.0 - APK ${{ github.run_number }}
           files: dino_park/dist/Parque_Jurassico_3D_2.1.apk
           generate_release_notes: false
           fail_on_unmatched_files: true

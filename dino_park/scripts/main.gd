@@ -1,6 +1,7 @@
 extends Node3D
 
 const DinoFactory = preload("res://scripts/dino_factory.gd")
+const RangerScene = preload("res://scenes/actors/park_ranger.tscn")
 const SAVE_PATH: String = "user://jurassic_park_save.cfg"
 const GRID_STEP: float = 2.4
 
@@ -8,6 +9,11 @@ var rng: RandomNumberGenerator = RandomNumberGenerator.new()
 var camera: Camera3D
 var world_environment: WorldEnvironment
 var park_root: Node3D
+var park_ranger: CharacterBody3D
+var park_controls_panel: PanelContainer
+var park_move_input: Vector2 = Vector2.ZERO
+var saved_ranger_position: Vector3 = Vector3(0.0, 0.0, 14.0)
+var autosave_clock: float = 0.0
 var battle_root: Node3D
 var ui_layer: CanvasLayer
 var ui_root: Control
@@ -93,6 +99,7 @@ func _ready() -> void:
 	_load_save()
 	_create_world()
 	_create_park()
+	_create_park_ranger()
 	_create_starting_animals()
 	_create_visitors()
 	_create_interface()
@@ -106,8 +113,22 @@ func _process(delta: float) -> void:
 	else:
 		_update_park_animals(delta)
 		_update_park_income(delta)
+	if park_ranger != null and is_instance_valid(park_ranger):
+		park_ranger.set("move_input", park_move_input if current_page == "park" and not battle_active else Vector2.ZERO)
+		park_ranger.set("camera_yaw", camera_yaw)
+		if current_page == "park" and not battle_active:
+			var ranger_target: Vector3 = park_ranger.position + Vector3(0.0, 0.72, 0.0)
+			camera_target = camera_target.lerp(ranger_target, minf(1.0, delta * 8.0))
 	if camera != null and not dragging_camera:
 		_update_camera()
+	autosave_clock += delta
+	if autosave_clock >= 12.0:
+		autosave_clock = 0.0
+		_save_game()
+
+func _notification(what: int) -> void:
+	if is_node_ready() and (what == NOTIFICATION_WM_CLOSE_REQUEST or what == NOTIFICATION_APPLICATION_PAUSED):
+		_save_game()
 
 func _unhandled_input(event: InputEvent) -> void:
 	if battle_active:
@@ -158,7 +179,7 @@ func _unhandled_input(event: InputEvent) -> void:
 func _pointer_over_ui(point: Vector2) -> bool:
 	if ui_root == null:
 		return false
-	for control: Control in [hud_panel, menu_panel, nav_panel, battle_controls_panel, battle_hud, collapse_button]:
+	for control: Control in [hud_panel, menu_panel, nav_panel, battle_controls_panel, battle_hud, collapse_button, park_controls_panel]:
 		if control != null and control.visible and control.get_global_rect().has_point(point):
 			return true
 	return false
@@ -250,6 +271,15 @@ void fragment() {
 	ground.material_override = grass_material
 	ground.position.y = -0.08
 	park_root.add_child(ground)
+	var ground_body: StaticBody3D = StaticBody3D.new()
+	ground_body.name = "GroundCollision"
+	ground_body.position = Vector3(0.0, -0.18, 0.0)
+	var ground_collision: CollisionShape3D = CollisionShape3D.new()
+	var ground_shape: BoxShape3D = BoxShape3D.new()
+	ground_shape.size = Vector3(100.0, 0.2, 100.0)
+	ground_collision.shape = ground_shape
+	ground_body.add_child(ground_collision)
+	park_root.add_child(ground_body)
 	_create_paths_and_water(park_root)
 	_create_visitor_center(park_root)
 	_create_landscape(park_root)
@@ -617,6 +647,59 @@ func _create_interface() -> void:
 	_add_nav_button(nav_row, "PROGRESSO", "level")
 	_create_battle_hud()
 	_create_battle_controls()
+	_create_park_controls()
+
+func _create_park_ranger() -> void:
+	park_ranger = RangerScene.instantiate() as CharacterBody3D
+	if park_ranger == null:
+		push_error("Não foi possível carregar a cena do guarda do parque.")
+		return
+	park_ranger.name = "ParkRanger"
+	park_ranger.position = saved_ranger_position
+	park_root.add_child(park_ranger)
+
+func _create_park_controls() -> void:
+	park_controls_panel = PanelContainer.new()
+	park_controls_panel.name = "ParkMovementControls"
+	park_controls_panel.set_anchors_preset(Control.PRESET_BOTTOM_LEFT)
+	park_controls_panel.offset_left = 16.0
+	park_controls_panel.offset_top = -220.0
+	park_controls_panel.offset_right = 154.0
+	park_controls_panel.offset_bottom = -96.0
+	park_controls_panel.add_theme_stylebox_override("panel", _panel_style(Color(0.025, 0.035, 0.03, 0.88), Color(0.47, 0.61, 0.43, 0.8)))
+	ui_root.add_child(park_controls_panel)
+	var margin: MarginContainer = MarginContainer.new()
+	margin.add_theme_constant_override("margin_left", 7)
+	margin.add_theme_constant_override("margin_right", 7)
+	margin.add_theme_constant_override("margin_top", 5)
+	margin.add_theme_constant_override("margin_bottom", 5)
+	park_controls_panel.add_child(margin)
+	var layout: VBoxContainer = VBoxContainer.new()
+	layout.add_theme_constant_override("separation", 3)
+	margin.add_child(layout)
+	var title: Label = _new_label("MOVIMENTO", 10, Color(0.82, 0.9, 0.78))
+	title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	layout.add_child(title)
+	var directions: GridContainer = GridContainer.new()
+	directions.columns = 2
+	directions.add_theme_constant_override("h_separation", 4)
+	directions.add_theme_constant_override("v_separation", 4)
+	layout.add_child(directions)
+	_add_park_hold_button(directions, "↑", Vector2(0.0, -1.0))
+	_add_park_hold_button(directions, "←", Vector2(-1.0, 0.0))
+	_add_park_hold_button(directions, "↓", Vector2(0.0, 1.0))
+	_add_park_hold_button(directions, "→", Vector2(1.0, 0.0))
+	park_controls_panel.visible = true
+
+func _add_park_hold_button(parent: GridContainer, label_text: String, direction: Vector2) -> void:
+	var button: Button = _make_button(label_text, 22, false)
+	button.custom_minimum_size = Vector2(57.0, 45.0)
+	button.button_down.connect(func(): park_move_input = direction)
+	button.button_up.connect(func():
+		if park_move_input == direction:
+			park_move_input = Vector2.ZERO
+	)
+	parent.add_child(button)
 
 func _create_battle_hud() -> void:
 	battle_hud = PanelContainer.new()
@@ -876,6 +959,10 @@ func _show_page(page: String) -> void:
 	collapse_button.visible = page != "park" and page != "battle"
 	collapse_button.text = "RECOLHER PAINEL"
 	menu_panel.visible = page != "park" and (page != "battle" or not battle_active)
+	if park_controls_panel != null:
+		park_controls_panel.visible = page == "park" and not battle_active
+	if page != "park" or battle_active:
+		park_move_input = Vector2.ZERO
 	nav_panel.visible = not battle_active
 	battle_hud.visible = page == "battle" and battle_active
 	battle_controls_panel.visible = page == "battle" and battle_active
@@ -885,7 +972,7 @@ func _show_page(page: String) -> void:
 			park_root.visible = true
 		if battle_root != null:
 			battle_root.visible = false
-		camera_target = Vector3.ZERO
+		camera_target = park_ranger.position + Vector3(0.0, 0.72, 0.0) if park_ranger != null and is_instance_valid(park_ranger) else Vector3.ZERO
 		camera_distance = 25.0
 		camera_pitch = 0.98
 		_update_camera()
@@ -1653,7 +1740,11 @@ func _save_game() -> void:
 			animal_records.append({"species": str(animal["species"]), "position": actor.position, "hunger": float(animal.get("hunger", 15.0)), "health": float(animal.get("health", 100.0))})
 	config.set_value("park", "animals", animal_records)
 	config.set_value("staff", "keepers", keeper_count)
-	config.save(SAVE_PATH)
+	if park_ranger != null and is_instance_valid(park_ranger):
+		config.set_value("park", "ranger_position", park_ranger.position)
+	var save_error: Error = config.save(SAVE_PATH)
+	if save_error != OK:
+		push_warning("Falha ao salvar o parque: " + error_string(save_error))
 
 func _load_save() -> void:
 	var config: ConfigFile = ConfigFile.new()
@@ -1673,6 +1764,9 @@ func _load_save() -> void:
 	if not owned_cards.has("horror_serpent"):
 		owned_cards["horror_serpent"] = 1
 	keeper_count = int(config.get_value("staff", "keepers", keeper_count))
+	var ranger_position_value: Variant = config.get_value("park", "ranger_position", saved_ranger_position)
+	if ranger_position_value is Vector3:
+		saved_ranger_position = ranger_position_value
 	var fence_data: Variant = config.get_value("park", "custom_fences", [])
 	if fence_data is Array:
 		for entry: Variant in fence_data:
