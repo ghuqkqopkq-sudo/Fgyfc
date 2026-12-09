@@ -105,7 +105,7 @@ jobs:
             exit 1
           fi
 
-      - name: Export Parque Jurassico 3D 2.1 Android APK
+      - name: Export Parque Jurassico 3D ALFA 1.0.0 Android APK
         shell: bash
         run: |
           set -euo pipefail
