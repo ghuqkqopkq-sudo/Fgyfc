@@ -1,2 +1,2 @@
-GOREBOX TEST v0.3
-Android gameplay test build.
+GOREBOX TEST v0.4
+Android gameplay test build with pistol and 12-gauge shotgun.
