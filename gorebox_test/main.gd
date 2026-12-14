@@ -67,6 +67,7 @@ func _physics_process(delta: float) -> void:
 
 	var moving := Vector2(player.velocity.x, player.velocity.z).length() > 0.25
 	var swing := sin(elapsed * 9.0) * 0.62 if moving and player.is_on_floor() else 0.0
+	viewmodel.position.y = sin(elapsed * 18.0) * 0.012 if moving and player.is_on_floor() else 0.0
 	left_leg_pivot.rotation.x = swing
 	right_leg_pivot.rotation.x = -swing
 	left_arm_pivot.rotation.x = -swing * 0.75
@@ -363,7 +364,7 @@ func _nearest_target(max_distance: float) -> Node3D:
 	return nearest
 
 func _flash_target(target: Node3D) -> void:
-	var body_mesh := target.get_child(0).get_child(0) as MeshInstance3D
+	var body_mesh := target.get_child(0) as MeshInstance3D
 	if body_mesh:
 		var mat := StandardMaterial3D.new()
 		mat.albedo_color = Color(0.95, 0.75, 0.22)
