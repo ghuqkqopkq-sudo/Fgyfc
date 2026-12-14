@@ -60,12 +60,15 @@ jobs:
             -keypass android \
             -keyalg RSA -keysize 2048 -validity 10000 \
             -dname "CN=Android Debug,O=Android,C=US"
+          # Put the generated debug keystore directly in the Android export preset.
+          sed -i "/^\\[preset.0.options\\]/a keystore/debug=\\\"$RUNNER_TEMP/debug.keystore\\\"\\nkeystore/debug_user=\\\"androiddebugkey\\\"\\nkeystore/debug_password=\\\"android\\\"" gorebox_test/export_presets.cfg
+          cat >> "$HOME/.config/godot/editor_settings-4.tres" <<EOF
+          export/android/debug_keystore = "$RUNNER_TEMP/debug.keystore"
+          export/android/debug_keystore_user = "androiddebugkey"
+          export/android/debug_keystore_pass = "android"
+          EOF
 
       - name: Export APK
-        env:
-          GODOT_ANDROID_KEYSTORE_DEBUG_PATH: ${{ runner.temp }}/debug.keystore
-          GODOT_ANDROID_KEYSTORE_DEBUG_USER: androiddebugkey
-          GODOT_ANDROID_KEYSTORE_DEBUG_PASSWORD: android
         run: godot --headless --path gorebox_test --export-debug "Android" "$GITHUB_WORKSPACE/GOREBOX-TEST-v0.1.apk"
 
       - name: Upload APK
