@@ -8,12 +8,12 @@ var player: CharacterBody3D
 var camera: Camera3D
 var move_dir := Vector2.ZERO
 var jump_requested := false
-var pistol_requested := false
-var knife_requested := false
-var equipped := "PISTOLA"
+var scanner_requested := false
+var flashlight_requested := false
+var equipped := "LANTERNA"
 var targets: Array[Node3D] = []
 var status_label: Label
-var weapon_label: Label
+var equipment_label: Label
 
 func _ready() -> void:
 	_build_world()
@@ -41,12 +41,12 @@ func _physics_process(delta: float) -> void:
 	camera.global_position = player.global_position + Vector3(0, 4.2, 7.0)
 	camera.look_at(player.global_position + Vector3(0, 1.0, 0), Vector3.UP)
 
-	if pistol_requested:
-		_test_pistol()
-		pistol_requested = false
-	if knife_requested:
-		_test_knife()
-		knife_requested = false
+	if scanner_requested:
+		_test_scanner()
+		scanner_requested = false
+	if flashlight_requested:
+		_test_flashlight()
+		flashlight_requested = false
 
 func _build_world() -> void:
 	var env := WorldEnvironment.new()
@@ -148,14 +148,14 @@ func _build_ui() -> void:
 	title.add_theme_font_size_override("font_size", 24)
 	layer.add_child(title)
 
-	weapon_label = Label.new()
-	weapon_label.text = "Equipamento: PISTOLA"
-	weapon_label.position = Vector2(20, 48)
-	weapon_label.add_theme_font_size_override("font_size", 18)
-	layer.add_child(weapon_label)
+	equipment_label = Label.new()
+	equipment_label.text = "Ferramenta: LANTERNA"
+	equipment_label.position = Vector2(20, 48)
+	equipment_label.add_theme_font_size_override("font_size", 18)
+	layer.add_child(equipment_label)
 
 	status_label = Label.new()
-	status_label.text = "Teste de movimento e equipamentos"
+	status_label.text = "Teste de movimento e interação"
 	status_label.position = Vector2(20, 78)
 	status_label.add_theme_font_size_override("font_size", 16)
 	layer.add_child(status_label)
@@ -206,29 +206,29 @@ func _action(action: String) -> void:
 	match action:
 		"jump": jump_requested = true
 		"use":
-			if equipped == "PISTOLA":
-				pistol_requested = true
+			if equipped == "LANTERNA":
+				flashlight_requested = true
 			else:
-				knife_requested = true
+				scanner_requested = true
 		"swap":
-			equipped = "FACA" if equipped == "PISTOLA" else "PISTOLA"
-			weapon_label.text = "Equipamento: " + equipped
+			equipped = "SCANNER" if equipped == "LANTERNA" else "LANTERNA"
+			equipment_label.text = "Ferramenta: " + equipped
 
-func _test_pistol() -> void:
+func _test_scanner() -> void:
 	var target := _nearest_target(9.0)
 	if target:
-		status_label.text = "Pistola: alvo de teste atingido."
+		status_label.text = "Scanner: NPC localizado com sucesso."
 		_flash_target(target)
 	else:
-		status_label.text = "Pistola: nenhum NPC perto o suficiente."
+		status_label.text = "Scanner: nenhum NPC no alcance."
 
-func _test_knife() -> void:
+func _test_flashlight() -> void:
 	var target := _nearest_target(2.2)
 	if target:
-		status_label.text = "Faca: teste de alcance próximo concluído."
+		status_label.text = "Lanterna: NPC iluminado."
 		_flash_target(target)
 	else:
-		status_label.text = "Faca: aproxime-se de um NPC."
+		status_label.text = "Lanterna: aproxime-se de um NPC."
 
 func _nearest_target(max_distance: float) -> Node3D:
 	var nearest: Node3D = null
