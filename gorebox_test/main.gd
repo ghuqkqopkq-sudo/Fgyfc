@@ -30,6 +30,10 @@ var camera_pitch := 0.0
 var look_touch_id := -1
 var last_touch_position := Vector2.ZERO
 var flashlight: SpotLight3D
+var pistol_model: Node3D
+var shotgun_model: Node3D
+var fire_requested := false
+var weapon_cooldown := 0.0
 var collected_cores := 0
 var player_health := MAX_HEALTH
 var game_won := false
@@ -83,6 +87,10 @@ func _physics_process(delta: float) -> void:
 
 	_update_enemies(delta)
 	_update_objectives(delta)
+	weapon_cooldown = maxf(0.0, weapon_cooldown - delta)
+	if fire_requested:
+		_fire_equipped_weapon()
+		fire_requested = false
 	if scanner_requested:
 		_test_scanner()
 		scanner_requested = false
@@ -293,6 +301,54 @@ func _build_viewmodel() -> void:
 	flashlight.visible = true
 	camera.add_child(flashlight)
 	_make_box(viewmodel, Vector3(0.12, 0.12, 0.34), Vector3(0.28, -0.60, -0.96), Color(0.12, 0.14, 0.16))
+	_build_weapon_models()
+
+func _build_weapon_models() -> void:
+	pistol_model = Node3D.new()
+	pistol_model.name = "ModeloPistola"
+	viewmodel.add_child(pistol_model)
+	_make_box(pistol_model, Vector3(0.16, 0.20, 0.42), Vector3(0.28, -0.48, -1.02), Color(0.10, 0.12, 0.15))
+	_make_box(pistol_model, Vector3(0.13, 0.25, 0.16), Vector3(0.28, -0.67, -0.91), Color(0.055, 0.065, 0.075))
+	_make_box(pistol_model, Vector3(0.19, 0.055, 0.30), Vector3(0.28, -0.36, -1.06), Color(0.24, 0.27, 0.30))
+	shotgun_model = Node3D.new()
+	shotgun_model.name = "ModeloEspingarda"
+	viewmodel.add_child(shotgun_model)
+	_make_box(shotgun_model, Vector3(0.20, 0.22, 0.92), Vector3(0.28, -0.46, -1.25), Color(0.11, 0.13, 0.15))
+	_make_box(shotgun_model, Vector3(0.17, 0.25, 0.24), Vector3(0.28, -0.67, -0.94), Color(0.075, 0.085, 0.095))
+	_make_box(shotgun_model, Vector3(0.24, 0.16, 0.38), Vector3(0.28, -0.43, -0.76), Color(0.25, 0.16, 0.09))
+	_make_box(shotgun_model, Vector3(0.12, 0.12, 0.58), Vector3(0.28, -0.39, -1.78), Color(0.07, 0.08, 0.09))
+	shotgun_model.visible = false
+
+func _fire_equipped_weapon() -> void:
+	if weapon_cooldown > 0.0:
+		return
+	var is_shotgun := equipped == "ESPINGARDA 12"
+	weapon_cooldown = 0.72 if is_shotgun else 0.28
+	var forward := -camera.global_transform.basis.z
+	var origin := camera.global_position
+	var hit_count := 0
+	for i in range(enemies.size()):
+		var data: Dictionary = enemies[i]
+		var body: CharacterBody3D = data["body"]
+		if not is_instance_valid(body) or bool(data.get("defeated", false)):
+			continue
+		var offset := body.global_position + Vector3(0, 1.35, 0) - origin
+		var distance := offset.length()
+		if distance > (13.0 if is_shotgun else 22.0):
+			continue
+		if forward.dot(offset.normalized()) < (0.86 if is_shotgun else 0.94):
+			continue
+		data["health"] = maxi(0, int(data["health"]) - (55 if is_shotgun else 35))
+		data["stun"] = maxf(float(data["stun"]), 0.45)
+		if int(data["health"]) <= 0:
+			body.queue_free()
+			data["defeated"] = true
+		enemies[i] = data
+		hit_count += 1
+	if hit_count > 0:
+		status_label.text = "Acertou %d inimigo(s)!" % hit_count
+	else:
+		status_label.text = "Disparo: nenhum inimigo atingido."
 
 func _build_enemies() -> void:
 	_create_enemy("RASTREADOR", Vector3(-5.5, 0.1, -4.0), Color(0.55, 0.12, 0.10), true)
@@ -335,7 +391,8 @@ func _create_enemy(kind: String, spawn: Vector3, shirt_color: Color, is_hunter: 
 		"patrol_index": 0,
 		"stun": 0.0,
 		"hit_cooldown": 0.0,
-		"phase": float(enemies.size()) * 2.0
+		"phase": float(enemies.size()) * 2.0,
+		"health": 100
 	})
 
 func _update_enemies(delta: float) -> void:
@@ -467,13 +524,13 @@ func _build_ui() -> void:
 	var layer := CanvasLayer.new()
 	add_child(layer)
 	var title := Label.new()
-	title.text = "GOREBOX TEST  v0.3"
+	title.text = "GOREBOX TEST  v0.4"
 	title.position = Vector2(20, 14)
 	title.add_theme_font_size_override("font_size", 24)
 	layer.add_child(title)
 
 	equipment_label = Label.new()
-	equipment_label.text = "Ferramenta: LANTERNA"
+	equipment_label.text = "Arma: PISTOLA"
 	equipment_label.position = Vector2(20, 48)
 	equipment_label.add_theme_font_size_override("font_size", 18)
 	layer.add_child(equipment_label)
@@ -495,7 +552,8 @@ func _build_ui() -> void:
 	_add_hold_button(layer, "→", Vector2(165, -108), Vector2(64, 64), "right")
 	_add_action_button(layer, "PULAR", Vector2(-230, -95), Vector2(100, 58), "jump")
 	_add_action_button(layer, "USAR", Vector2(-125, -165), Vector2(100, 58), "use")
-	_add_action_button(layer, "TROCAR", Vector2(-125, -95), Vector2(100, 58), "swap")
+	_add_action_button(layer, "TROCAR ARMA", Vector2(-125, -95), Vector2(112, 58), "swap")
+	_add_action_button(layer, "ATIRAR", Vector2(-245, -165), Vector2(105, 58), "fire")
 
 func _refresh_ui() -> void:
 	if is_instance_valid(objective_label):
@@ -540,15 +598,15 @@ func _action(action: String) -> void:
 		"jump":
 			jump_requested = true
 		"use":
-			if equipped == "LANTERNA":
-				flashlight_requested = true
-			else:
-				scanner_requested = true
+			flashlight_requested = true
+		"fire":
+			fire_requested = true
 		"swap":
-			equipped = "SCANNER" if equipped == "LANTERNA" else "LANTERNA"
-			equipment_label.text = "Ferramenta: " + equipped
-			flashlight.visible = equipped == "LANTERNA"
-			status_label.text = "Ferramenta equipada: " + equipped
+			equipped = "ESPINGARDA 12" if equipped == "PISTOLA" else "PISTOLA"
+			pistol_model.visible = equipped == "PISTOLA"
+			shotgun_model.visible = equipped == "ESPINGARDA 12"
+			equipment_label.text = "Arma: " + equipped
+			status_label.text = "Arma equipada: " + equipped
 
 func _test_scanner() -> void:
 	var index := _nearest_enemy_index(12.0)
