@@ -1,0 +1,61 @@
+name: Build GOREBOX TEST v0.1 Android APK
+
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - 'gorebox_test/**'
+      - '.github/workflows/build-gorebox-test.yml'
+
+permissions:
+  contents: read
+
+jobs:
+  android:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Godot 4.3
+        uses: chickensoft-games/setup-godot@v2
+        with:
+          version: 4.3
+          use-mono: false
+          include-templates: true
+
+      - name: Setup Java
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - name: Setup Android SDK
+        uses: android-actions/setup-android@v3
+
+      - name: Install Android SDK packages
+        run: sdkmanager "platform-tools" "platforms;android-34" "build-tools;34.0.0" "cmdline-tools;latest"
+
+      - name: Configure Android SDK path for Godot
+        run: |
+          mkdir -p "$HOME/.config/godot"
+          cat > "$HOME/.config/godot/editor_settings-4.tres" <<EOF
+          [gd_resource type="EditorSettings" format=3]
+          [resource]
+          export/android/android_sdk_path = "$ANDROID_SDK_ROOT"
+          export/android/java_sdk_path = "$JAVA_HOME"
+          EOF
+
+      - name: Validate project
+        run: godot --headless --path gorebox_test --editor --quit
+
+      - name: Export APK
+        run: godot --headless --path gorebox_test --export-debug "Android" "$GITHUB_WORKSPACE/GOREBOX-TEST-v0.1.apk"
+
+      - name: Upload APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: GOREBOX-TEST-v0.1-APK
+          path: GOREBOX-TEST-v0.1.apk
+          if-no-files-found: error
+          retention-days: 14
