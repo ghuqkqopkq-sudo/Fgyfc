@@ -1,2 +1,2 @@
-GOREBOX TEST v0.5
-NPCs com IA simples e fuga ao serem mirados, props arcade, animacao de tropeço/retorno, menu e status.
+GOREBOX TEST v0.5.1
+Correcao de inicializacao: tipo explicito para a coordenada dos dedos dos NPCs e validacao rigorosa no CI.

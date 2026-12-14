@@ -269,7 +269,7 @@ func _spawn_npc(kind: int, spawn_position: Vector3) -> void:
 		_make_box(visual, "Antebraco", Vector3(0.17, 0.30, 0.20), Vector3(side * 0.43, -0.30, -0.01), accent_material)
 		_make_box(visual, "Palma", Vector3(0.18, 0.14, 0.18), Vector3(side * 0.43, -0.51, -0.03), dark_material)
 		for finger in range(3):
-			var finger_x := side * (0.37 + float(finger) * 0.06)
+			var finger_x: float = float(side) * (0.37 + float(finger) * 0.06)
 			_make_box(visual, "Dedo do NPC", Vector3(0.045, 0.11, 0.07), Vector3(finger_x, -0.63, -0.06), accent_material)
 
 		var leg := _make_box(visual, "Perna", Vector3(0.23, 0.47, 0.27), Vector3(side * 0.16, -0.62, 0.0), dark_material)

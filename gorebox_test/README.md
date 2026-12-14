@@ -1,4 +1,4 @@
-# GOREBOX TEST v0.5
+# GOREBOX TEST v0.5.1
 
 Protótipo 3D original em Godot 4.3, preparado para Android em modo paisagem.
 
@@ -28,3 +28,8 @@ Abra esta pasta no Godot 4.3. A cena principal é `main.tscn`.
 
 ## APK Android
 O workflow `.github/workflows/build-gorebox-test.yml` compila esta pasta e publica o APK como artefato do GitHub Actions.
+
+
+## Correção 0.5.1
+- Corrigida a inferência do tipo de variável dos dedos dos NPCs, que impedia o script principal de carregar. Esse erro deixava somente a cor de fundo na tela.
+- A compilação agora verifica os logs do Godot e falha quando encontra erros de script ou de carregamento.
