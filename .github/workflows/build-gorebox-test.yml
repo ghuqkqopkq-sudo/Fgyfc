@@ -51,7 +51,21 @@ jobs:
       - name: Validate project
         run: godot --headless --path gorebox_test --editor --quit
 
+      - name: Prepare temporary Android debug signing key
+        run: |
+          keytool -genkeypair -v \
+            -keystore "$RUNNER_TEMP/debug.keystore" \
+            -storepass android \
+            -alias androiddebugkey \
+            -keypass android \
+            -keyalg RSA -keysize 2048 -validity 10000 \
+            -dname "CN=Android Debug,O=Android,C=US"
+
       - name: Export APK
+        env:
+          GODOT_ANDROID_KEYSTORE_DEBUG_PATH: ${{ runner.temp }}/debug.keystore
+          GODOT_ANDROID_KEYSTORE_DEBUG_USER: androiddebugkey
+          GODOT_ANDROID_KEYSTORE_DEBUG_PASSWORD: android
         run: godot --headless --path gorebox_test --export-debug "Android" "$GITHUB_WORKSPACE/GOREBOX-TEST-v0.1.apk"
 
       - name: Upload APK
