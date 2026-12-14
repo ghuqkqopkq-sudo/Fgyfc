@@ -1,27 +1,19 @@
-# GOREBOX TEST v0.4
+# GOREBOX TEST v0.1
 
-Protótipo 3D em Godot 4.3 para Android.
+Protótipo 3D original em Godot 4.3, pensado para Android em modo paisagem.
 
-## O que mudou nesta versão
-- Câmera em primeira pessoa, mãos visíveis e controles de toque.
-- Duas armas equipáveis com modelos 3D visíveis: pistola e espingarda 12.
-- Botão ATIRAR e botão TROCAR ARMA na tela.
-- Acertos reduzem a resistência dos inimigos; eles são removidos da arena quando derrotados.
-- A pistola tem disparo mais rápido; a espingarda tem impacto de jogo mais forte e alcance menor.
-- Arena fechada com paredes e coberturas.
-- Dois inimigos com comportamentos diferentes: Rastreador persegue o jogador; Sentinela protege uma área e avança quando o jogador se aproxima.
-- Vida do jogador e objetivo de coletar três núcleos e chegar ao portão de saída.
+## Conteúdo desta versão
+- Uma área de teste pequena, plana e cercada.
+- Personagem em primeira pessoa com braços em segmentos quadrados, mãos, palmas e dedos cúbicos.
+- Movimento, câmera por arrasto e pulo.
+- Pistola arcade estilizada e faca de treino quadrada, com troca pela tela.
+- Dois NPCs-alvo simples para testar os comandos. Ao acertar, eles piscam e mostram a contagem; não há sangue nem ferimentos gráficos.
+- Controles de toque: joystick esquerdo, arrastar no lado direito, PULAR, AÇÃO e TROCAR.
 
-## Controles
-- Setas na tela: movimentar.
-- Arrastar o lado direito: olhar ao redor.
-- PULAR: saltar.
-- ATIRAR: usar a arma equipada.
-- TROCAR ARMA: alternar entre pistola e espingarda 12.
-- USAR: ativar a lanterna.
+Os itens são props fictícios e as ações usam regras abstratas de videogame, sem simular o funcionamento de armas reais.
 
-Os disparos usam regras simplificadas de videogame, sem simular funcionamento real de armas.
+## Abrir no Godot
+Abra esta pasta no Godot 4.3. A cena principal é `main.tscn`.
 
-O projeto fica isolado em `gorebox_test/` para não alterar os outros projetos do repositório.
-
-Abra esta pasta no Godot 4.3 ou use o workflow de GitHub Actions para exportar o APK Android.
+## APK Android
+O workflow `.github/workflows/build-gorebox-test.yml` compila esta pasta e publica o APK como artefato do GitHub Actions.
