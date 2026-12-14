@@ -1,4 +1,4 @@
-name: Build GOREBOX TEST v0.4 Android APK
+name: Build GOREBOX TEST v0.1 Android APK
 
 on:
   workflow_dispatch:
@@ -41,19 +41,25 @@ jobs:
       - name: Configure Android SDK path for Godot
         run: |
           mkdir -p "$HOME/.config/godot"
-          cat > "$HOME/.config/godot/editor_settings-4.tres" <<EOF
+          cat > "$HOME/.config/godot/editor_settings-4.tres" <<EOF_SETTINGS
           [gd_resource type="EditorSettings" format=3]
           [resource]
           export/android/android_sdk_path = "$ANDROID_HOME"
           export/android/java_sdk_path = "$JAVA_HOME"
-          EOF
+          EOF_SETTINGS
 
-      - name: Validate project
+      - name: Validate Godot project
         run: godot --headless --path gorebox_test --editor --quit
 
       - name: Prepare temporary Android debug signing key
         run: |
-          keytool -genkeypair -v             -keystore "$RUNNER_TEMP/debug.keystore"             -storepass android             -alias androiddebugkey             -keypass android             -keyalg RSA -keysize 2048 -validity 10000             -dname "CN=Android Debug,O=Android,C=US"
+          keytool -genkeypair -v \
+            -keystore "$RUNNER_TEMP/debug.keystore" \
+            -storepass android \
+            -alias androiddebugkey \
+            -keypass android \
+            -keyalg RSA -keysize 2048 -validity 10000 \
+            -dname "CN=Android Debug,O=Android,C=US"
           test -s "$RUNNER_TEMP/debug.keystore"
           keytool -list -keystore "$RUNNER_TEMP/debug.keystore" -storepass android -alias androiddebugkey
 
@@ -64,13 +70,13 @@ jobs:
           GODOT_ANDROID_KEYSTORE_DEBUG_PASSWORD: android
         run: |
           test -x "$ANDROID_HOME/build-tools/34.0.0/apksigner"
-          godot --headless --verbose --path gorebox_test --export-debug "Android" "$GITHUB_WORKSPACE/GOREBOX-TEST-v0.4.apk"
-          test -s "$GITHUB_WORKSPACE/GOREBOX-TEST-v0.4.apk"
+          godot --headless --verbose --path gorebox_test --export-debug "Android" "$GITHUB_WORKSPACE/GOREBOX-TEST-v0.1.apk"
+          test -s "$GITHUB_WORKSPACE/GOREBOX-TEST-v0.1.apk"
 
       - name: Upload APK
         uses: actions/upload-artifact@v4
         with:
-          name: GOREBOX-TEST-v0.4-APK
-          path: GOREBOX-TEST-v0.4.apk
+          name: GOREBOX-TEST-v0.1-APK
+          path: GOREBOX-TEST-v0.1.apk
           if-no-files-found: error
           retention-days: 14
