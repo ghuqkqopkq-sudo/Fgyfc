@@ -1,2 +1,2 @@
-GOREBOX TEST v0.4
-Android gameplay test build with pistol and 12-gauge shotgun.
+GOREBOX TEST v0.1
+Primeiro protótipo Android: área pequena, movimento, pulo, pistola arcade, faca de treino e dois NPCs-alvo.
