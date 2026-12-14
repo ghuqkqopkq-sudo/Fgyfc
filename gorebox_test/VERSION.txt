@@ -1,2 +1,2 @@
-GOREBOX TEST v0.1
-Prototype build for Android testing.
+GOREBOX TEST v0.3
+Android gameplay test build.
