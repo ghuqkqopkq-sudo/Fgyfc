@@ -1,2 +1,2 @@
 GOREBOX TEST v0.5.1
-Correcao de inicializacao: tipo explicito para a coordenada dos dedos dos NPCs e validacao rigorosa no CI.
+Correcao de tela azul e prototipo de teste com movimento, NPCs e objetos de interação não perigosos.

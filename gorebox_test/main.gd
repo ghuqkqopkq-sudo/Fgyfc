@@ -4,19 +4,19 @@ const WALK_SPEED := 4.5
 const JUMP_SPEED := 5.2
 const GRAVITY := 14.0
 const LOOK_SENSITIVITY := 0.004
-const WEAPON_NAMES := ["BLASTER ARCADE", "ESCOPETA DE PULSO", "FACA DE TREINO", "FACAO DE TREINO"]
+const ITEM_NAMES := ["LANTERNA", "BANDEIRA", "BOLA LUMINOSA", "PLACA DE TESTE"]
 
 var player: CharacterBody3D
 var camera: Camera3D
 var view_model: Node3D
-var weapon_models: Array[Node3D] = []
+var item_models: Array[Node3D] = []
 var hud: Control
 var hud_layer: CanvasLayer
 var joystick: ColorRect
 var joystick_knob: ColorRect
 var status_label: Label
 var hint_label: Label
-var weapon_button: Button
+var item_button: Button
 var menu_panel: PanelContainer
 var status_panel: PanelContainer
 var player_bar: ProgressBar
@@ -26,11 +26,11 @@ var move_input := Vector2.ZERO
 var yaw := 0.0
 var pitch := 0.0
 var look_touch_id := -1
-var current_weapon := 0
-var total_hits := 0
+var current_item := 0
+var total_interactions := 0
 var action_cooldown := 0.0
 var clock := 0.0
-var player_integrity := 100.0
+var player_energy := 100.0
 var npcs: Array[Dictionary] = []
 
 
@@ -39,7 +39,7 @@ func _ready() -> void:
 	_build_player()
 	_build_npcs()
 	_build_hud()
-	_update_weapon_display()
+	_update_item_display()
 	_update_status()
 
 
@@ -129,7 +129,7 @@ func _build_player() -> void:
 	view_model.name = "Bracos e equipamentos"
 	camera.add_child(view_model)
 	_build_blocky_arms()
-	_build_weapons()
+	_build_items()
 
 
 func _build_blocky_arms() -> void:
@@ -153,68 +153,63 @@ func _build_blocky_arms() -> void:
 		_make_box(arm, "Polegar", Vector3(0.075, 0.075, 0.14), Vector3(side * -0.17, 0.015, -0.72), glove, Vector3(0.0, 0.0, side * 22.0))
 
 
-func _build_weapons() -> void:
-	weapon_models.clear()
-	var dark := _material(Color(0.055, 0.07, 0.09), 0.32)
-	var graphite := _material(Color(0.15, 0.18, 0.22), 0.42)
-	var blue := _material(Color(0.06, 0.34, 0.72), 0.20)
-	var yellow := _material(Color(0.98, 0.69, 0.09), 0.12)
-	var cyan := _material(Color(0.13, 0.80, 0.88), 0.10)
-	var orange := _material(Color(0.93, 0.33, 0.08), 0.08)
+func _build_items() -> void:
+	item_models.clear()
+	var dark := _material(Color(0.09, 0.12, 0.16), 0.12)
+	var blue := _material(Color(0.12, 0.48, 0.76), 0.10)
+	var yellow := _material(Color(0.96, 0.75, 0.18), 0.06)
+	var cyan := _material(Color(0.20, 0.84, 0.90), 0.04)
+	var orange := _material(Color(0.95, 0.43, 0.16), 0.04)
 
-	# Blaster: equipamento arcade ficticio, com detalhes coloridos e sem pecas funcionais.
-	var blaster := Node3D.new()
-	blaster.name = "Blaster arcade"
-	blaster.position = Vector3(0.34, -0.29, -0.92)
-	view_model.add_child(blaster)
-	_make_box(blaster, "Carcaca escura", Vector3(0.22, 0.17, 0.38), Vector3(0.0, 0.02, 0.0), dark)
-	_make_box(blaster, "Painel azul", Vector3(0.045, 0.09, 0.25), Vector3(0.13, 0.045, 0.0), blue)
-	_make_box(blaster, "Faixa amarela", Vector3(0.23, 0.035, 0.12), Vector3(0.0, 0.12, -0.04), yellow)
-	_make_box(blaster, "Cabo de aderencia", Vector3(0.14, 0.22, 0.15), Vector3(0.0, -0.15, 0.11), graphite, Vector3(-12.0, 0.0, 0.0))
-	_make_box(blaster, "Ponteira azul", Vector3(0.15, 0.12, 0.08), Vector3(0.0, 0.035, -0.23), cyan)
-	_make_box(blaster, "Detalhe superior", Vector3(0.10, 0.055, 0.12), Vector3(0.0, 0.13, 0.04), graphite)
-	weapon_models.append(blaster)
+	var lantern := Node3D.new()
+	lantern.name = "Lanterna de teste"
+	lantern.position = Vector3(0.34, -0.30, -0.92)
+	view_model.add_child(lantern)
+	_make_box(lantern, "Base da lanterna", Vector3(0.20, 0.20, 0.22), Vector3(0.0, -0.06, 0.05), dark)
+	_make_box(lantern, "Luz frontal", Vector3(0.17, 0.17, 0.08), Vector3(0.0, 0.02, -0.10), cyan)
+	_make_box(lantern, "Alca da lanterna", Vector3(0.05, 0.10, 0.14), Vector3(0.0, 0.12, 0.03), yellow)
+	_make_box(lantern, "Botao da lanterna", Vector3(0.07, 0.04, 0.06), Vector3(0.0, 0.055, 0.13), orange)
+	item_models.append(lantern)
 
-	# Escopeta de pulso: silhueta larga de ficcao cientifica e acentos amarelos/azuis.
-	var pulse_shotgun := Node3D.new()
-	pulse_shotgun.name = "Escopeta de pulso"
-	pulse_shotgun.position = Vector3(0.34, -0.30, -0.98)
-	view_model.add_child(pulse_shotgun)
-	_make_box(pulse_shotgun, "Corpo principal", Vector3(0.28, 0.22, 0.62), Vector3(0.0, 0.0, 0.02), dark)
-	_make_box(pulse_shotgun, "Bloco frontal", Vector3(0.32, 0.24, 0.20), Vector3(0.0, 0.0, -0.34), graphite)
-	_make_box(pulse_shotgun, "Ponteira amarela", Vector3(0.25, 0.17, 0.08), Vector3(0.0, 0.02, -0.47), yellow)
-	_make_box(pulse_shotgun, "Painel lateral azul", Vector3(0.045, 0.12, 0.35), Vector3(0.16, 0.02, 0.02), blue)
-	_make_box(pulse_shotgun, "Faixa azul superior", Vector3(0.15, 0.035, 0.38), Vector3(0.0, 0.13, 0.0), cyan)
-	_make_box(pulse_shotgun, "Empunhadura", Vector3(0.16, 0.24, 0.17), Vector3(0.0, -0.20, 0.14), graphite, Vector3(-10.0, 0.0, 0.0))
-	_make_box(pulse_shotgun, "Apoio traseiro", Vector3(0.23, 0.14, 0.18), Vector3(0.0, -0.02, 0.39), dark)
-	weapon_models.append(pulse_shotgun)
+	var flag := Node3D.new()
+	flag.name = "Bandeira de teste"
+	flag.position = Vector3(0.34, -0.30, -0.92)
+	view_model.add_child(flag)
+	_make_box(flag, "Mastro da bandeira", Vector3(0.045, 0.52, 0.045), Vector3(0.0, 0.10, 0.0), dark)
+	_make_box(flag, "Tecido azul", Vector3(0.34, 0.22, 0.035), Vector3(0.17, 0.22, -0.01), blue)
+	_make_box(flag, "Faixa amarela", Vector3(0.30, 0.045, 0.045), Vector3(0.17, 0.22, -0.03), yellow)
+	item_models.append(flag)
 
-	# Faca de treino, com lamina arredondada em material azul.
-	var training_knife := Node3D.new()
-	training_knife.name = "Faca de treino"
-	training_knife.position = Vector3(0.34, -0.31, -0.94)
-	view_model.add_child(training_knife)
-	_make_box(training_knife, "Cabo preto", Vector3(0.13, 0.14, 0.20), Vector3(0.0, -0.07, 0.10), dark)
-	_make_box(training_knife, "Detalhe laranja do cabo", Vector3(0.14, 0.045, 0.10), Vector3(0.0, -0.08, 0.12), orange)
-	_make_box(training_knife, "Guarda azul", Vector3(0.22, 0.07, 0.07), Vector3(0.0, 0.02, -0.01), blue)
-	_make_box(training_knife, "Peca de espuma azul", Vector3(0.12, 0.09, 0.32), Vector3(0.0, 0.06, -0.21), cyan)
-	_make_box(training_knife, "Ponta arredondada", Vector3(0.12, 0.09, 0.08), Vector3(0.0, 0.06, -0.40), yellow)
-	weapon_models.append(training_knife)
+	var orb := Node3D.new()
+	orb.name = "Bola luminosa"
+	orb.position = Vector3(0.34, -0.30, -0.92)
+	view_model.add_child(orb)
+	var orb_mesh := MeshInstance3D.new()
+	var sphere := SphereMesh.new()
+	sphere.radius = 0.16
+	sphere.height = 0.32
+	orb_mesh.mesh = sphere
+	var glow := StandardMaterial3D.new()
+	glow.albedo_color = Color(0.18, 0.80, 0.96)
+	glow.emission_enabled = true
+	glow.emission = Color(0.08, 0.32, 0.44)
+	glow.roughness = 0.25
+	orb_mesh.material_override = glow
+	orb.add_child(orb_mesh)
+	_make_box(orb, "Suporte da bola", Vector3(0.18, 0.08, 0.18), Vector3(0.0, -0.19, 0.0), dark)
+	item_models.append(orb)
 
-	# Facao de treino, maior e igualmente sem fio ou ponta funcional.
-	var training_machete := Node3D.new()
-	training_machete.name = "Facao de treino"
-	training_machete.position = Vector3(0.34, -0.31, -0.96)
-	view_model.add_child(training_machete)
-	_make_box(training_machete, "Empunhadura escura", Vector3(0.15, 0.16, 0.24), Vector3(0.0, -0.08, 0.12), dark)
-	_make_box(training_machete, "Acento amarelo do cabo", Vector3(0.16, 0.045, 0.09), Vector3(0.0, -0.09, 0.13), yellow)
-	_make_box(training_machete, "Guarda", Vector3(0.24, 0.07, 0.08), Vector3(0.0, 0.02, -0.01), blue)
-	_make_box(training_machete, "Corpo largo de espuma", Vector3(0.16, 0.10, 0.47), Vector3(0.0, 0.07, -0.29), cyan)
-	_make_box(training_machete, "Ponta de protecao", Vector3(0.15, 0.10, 0.09), Vector3(0.0, 0.07, -0.57), yellow)
-	weapon_models.append(training_machete)
+	var sign := Node3D.new()
+	sign.name = "Placa de teste"
+	sign.position = Vector3(0.34, -0.30, -0.92)
+	view_model.add_child(sign)
+	_make_box(sign, "Painel da placa", Vector3(0.34, 0.26, 0.045), Vector3(0.0, 0.05, 0.0), blue)
+	_make_box(sign, "Faixa superior", Vector3(0.30, 0.045, 0.06), Vector3(0.0, 0.13, -0.025), yellow)
+	_make_box(sign, "Alca da placa", Vector3(0.09, 0.22, 0.08), Vector3(0.0, -0.18, 0.0), dark)
+	item_models.append(sign)
 
-	for index in range(weapon_models.size()):
-		weapon_models[index].visible = index == current_weapon
+	for index in range(item_models.size()):
+		item_models[index].visible = index == current_item
 
 
 func _build_npcs() -> void:
@@ -231,7 +226,7 @@ func _spawn_npc(kind: int, spawn_position: Vector3) -> void:
 	var npc := CharacterBody3D.new()
 	npc.name = type_names[kind] + " " + str(npcs.size() + 1)
 	npc.position = spawn_position
-	npc.add_to_group("test_targets")
+	
 	add_child(npc)
 
 	var collision := CollisionShape3D.new()
@@ -295,8 +290,6 @@ func _spawn_npc(kind: int, spawn_position: Vector3) -> void:
 		"kind": kind,
 		"phase": float(npcs.size()) * 2.1,
 		"state": "active",
-		"timer": 0.0,
-		"energy": 3,
 		"limbs": limbs
 	})
 	_update_status()
@@ -316,7 +309,7 @@ func _build_hud() -> void:
 
 	var title := Label.new()
 	title.position = Vector2(20.0, 14.0)
-	title.text = "GOREBOX TEST  |  v0.5"
+	title.text = "GOREBOX TEST  |  v0.5.1"
 	title.add_theme_font_size_override("font_size", 23)
 	title.add_theme_color_override("font_color", Color(1.0, 1.0, 1.0))
 	hud.add_child(title)
@@ -359,8 +352,8 @@ func _build_hud() -> void:
 	joystick.add_child(joystick_knob)
 
 	_add_hud_button("PULAR", Vector2(viewport_size.x - 160.0, viewport_size.y - 92.0), Vector2(132.0, 62.0), Callable(self, "_jump"))
-	_add_hud_button("AÇÃO", Vector2(viewport_size.x - 310.0, viewport_size.y - 92.0), Vector2(132.0, 62.0), Callable(self, "_perform_action"))
-	weapon_button = _add_hud_button("TROCAR ITEM", Vector2(viewport_size.x - 160.0, viewport_size.y - 166.0), Vector2(132.0, 58.0), Callable(self, "_switch_weapon"))
+	_add_hud_button("INTERAGIR", Vector2(viewport_size.x - 310.0, viewport_size.y - 92.0), Vector2(132.0, 62.0), Callable(self, "_perform_action"))
+	item_button = _add_hud_button("TROCAR ITEM", Vector2(viewport_size.x - 160.0, viewport_size.y - 166.0), Vector2(132.0, 58.0), Callable(self, "_switch_item"))
 	_add_hud_button("MENU", Vector2(viewport_size.x - 150.0, 16.0), Vector2(126.0, 52.0), Callable(self, "_toggle_menu"))
 	_add_hud_button("STATUS", Vector2(viewport_size.x - 292.0, 16.0), Vector2(126.0, 52.0), Callable(self, "_toggle_status"))
 
@@ -470,12 +463,12 @@ func _build_status_panel(panel_position: Vector2) -> void:
 	player_bar = ProgressBar.new()
 	player_bar.min_value = 0.0
 	player_bar.max_value = 100.0
-	player_bar.value = player_integrity
+	player_bar.value = player_energy
 	player_bar.show_percentage = true
 	column.add_child(player_bar)
 
 	var note := Label.new()
-	note.text = "Indicador de jogo, sem ferimentos detalhados."
+	note.text = "Painel simples de energia do personagem."
 	note.add_theme_font_size_override("font_size", 12)
 	note.add_theme_color_override("font_color", Color(0.75, 0.82, 0.87))
 	column.add_child(note)
@@ -637,77 +630,33 @@ func _update_npcs(delta: float) -> void:
 		var data: Dictionary = npcs[i]
 		var npc: CharacterBody3D = data["root"]
 		var visual: Node3D = data["visual"]
-		var state: String = data["state"]
-		var timer: float = float(data["timer"])
-
 		if not is_instance_valid(npc):
 			continue
-
-		if state == "active":
-			var direction := Vector3.ZERO
-			var speed := 0.65
-			var kind := int(data["kind"])
-			var phase := float(data["phase"])
-			if kind == 1 and _is_npc_aimed(npc):
-				direction = npc.global_position - player.global_position
-				direction.y = 0.0
-				if direction.length() > 0.01:
-					direction = direction.normalized()
-				speed = 3.3
-				hint_label.text = "O FUJAO percebeu que esta sendo observado!"
-			else:
-				direction = Vector3(cos(clock * 0.65 + phase), 0.0, sin(clock * 0.65 + phase))
-				speed = 0.55 if kind == 0 else 0.9
-			npc.velocity.x = direction.x * speed
-			npc.velocity.z = direction.z * speed
-			if not npc.is_on_floor():
-				npc.velocity.y -= GRAVITY * delta
-			else:
-				npc.velocity.y = 0.0
-			npc.move_and_slide()
-			if direction.length() > 0.05:
-				npc.rotation.y = lerp_angle(npc.rotation.y, atan2(-direction.x, -direction.z), delta * 5.0)
-			visual.rotation.z = sin(clock * 5.5 + phase) * 0.035
-			_animate_npc_limbs(data, clock)
-		elif state == "stagger":
-			timer -= delta
-			var away := npc.global_position - player.global_position
+		var kind: int = int(data["kind"])
+		var phase: float = float(data["phase"])
+		var direction := Vector3(cos(clock * 0.65 + phase), 0.0, sin(clock * 0.65 + phase))
+		var speed: float = 0.55 if kind == 0 else 0.80
+		if kind == 1:
+			var away: Vector3 = npc.global_position - player.global_position
 			away.y = 0.0
-			if away.length() > 0.01:
-				away = away.normalized()
-			npc.velocity.x = away.x * 1.1
-			npc.velocity.z = away.z * 1.1
-			if not npc.is_on_floor():
-				npc.velocity.y -= GRAVITY * delta
-			npc.move_and_slide()
-			visual.rotation.z = lerpf(visual.rotation.z, 0.24, delta * 8.0)
-			if timer <= 0.0:
-				data["state"] = "active"
-				visual.rotation = Vector3.ZERO
-			data["timer"] = timer
-		elif state == "disabled":
-			timer -= delta
-			npc.velocity = Vector3.ZERO
-			if timer <= 0.0:
-				npc.visible = false
-				npc.set_collision_layer_value(1, false)
-				data["state"] = "respawning"
-				timer = 1.6
-			data["timer"] = timer
-		elif state == "respawning":
-			timer -= delta
-			if timer <= 0.0:
-				npc.global_position = data["spawn"]
-				npc.velocity = Vector3.ZERO
-				npc.rotation = Vector3.ZERO
-				visual.rotation = Vector3.ZERO
-				npc.visible = true
-				npc.set_collision_layer_value(1, true)
-				data["energy"] = 3
-				data["state"] = "active"
-				data["timer"] = 0.0
-			else:
-				data["timer"] = timer
+			if away.length() < 4.5 and away.length() > 0.01:
+				direction = away.normalized()
+				speed = 2.8
+				hint_label.text = "O Fujão corre para manter distância!"
+		elif kind == 2:
+			direction = Vector3(cos(clock * 0.38 + phase), 0.0, sin(clock * 0.38 + phase))
+			speed = 0.72
+		npc.velocity.x = direction.x * speed
+		npc.velocity.z = direction.z * speed
+		if not npc.is_on_floor():
+			npc.velocity.y -= GRAVITY * delta
+		else:
+			npc.velocity.y = 0.0
+		npc.move_and_slide()
+		if direction.length() > 0.05:
+			npc.rotation.y = lerp_angle(npc.rotation.y, atan2(-direction.x, -direction.z), delta * 5.0)
+		visual.rotation.z = sin(clock * 5.5 + phase) * 0.035
+		_animate_npc_limbs(data, clock)
 		npcs[i] = data
 
 
@@ -720,22 +669,6 @@ func _animate_npc_limbs(data: Dictionary, animation_time: float) -> void:
 		limb.rotation.x = sin(animation_time * 5.5 + phase + direction) * 0.14
 
 
-func _is_npc_aimed(npc: CharacterBody3D) -> bool:
-	if not is_instance_valid(camera):
-		return false
-	var origin := camera.global_position
-	var target := npc.global_position + Vector3(0.0, 0.91, 0.0)
-	var to_target := target - origin
-	var distance := to_target.length()
-	if distance > 13.0 or distance < 0.1:
-		return false
-	var forward := -camera.global_transform.basis.z
-	if forward.dot(to_target.normalized()) < 0.985:
-		return false
-	var query := PhysicsRayQueryParameters3D.create(origin, target)
-	query.exclude = [player.get_rid()]
-	var hit := get_world_3d().direct_space_state.intersect_ray(query)
-	return not hit.is_empty() and hit.get("collider") == npc
 
 
 func _jump() -> void:
@@ -743,98 +676,68 @@ func _jump() -> void:
 		player.velocity.y = JUMP_SPEED
 
 
-func _switch_weapon() -> void:
-	current_weapon = (current_weapon + 1) % weapon_models.size()
-	_update_weapon_display()
+func _switch_item() -> void:
+	current_item = (current_item + 1) % item_models.size()
+	_update_item_display()
 
 
-func _update_weapon_display() -> void:
-	if weapon_models.is_empty():
+func _update_item_display() -> void:
+	if item_models.is_empty():
 		return
-	for index in range(weapon_models.size()):
-		weapon_models[index].visible = index == current_weapon
-	if weapon_button != null:
-		weapon_button.text = "ITEM: " + WEAPON_NAMES[current_weapon]
+	for index in range(item_models.size()):
+		item_models[index].visible = index == current_item
+	if item_button != null:
+		item_button.text = "ITEM: " + ITEM_NAMES[current_item]
 	if status_label != null:
-		status_label.text = "NPCs: %d   |   Testes: %d   |   %s" % [npcs.size(), total_hits, WEAPON_NAMES[current_weapon]]
+		status_label.text = "NPCs: %d   |   Interações: %d   |   %s" % [npcs.size(), total_interactions, ITEM_NAMES[current_item]]
 
 
 func _perform_action() -> void:
 	if action_cooldown > 0.0:
 		return
-	var is_close_item := current_weapon >= 2
-	action_cooldown = 0.48 if is_close_item else (0.58 if current_weapon == 1 else 0.28)
+	action_cooldown = 0.55
+	total_interactions += 1
 	_animate_player_action()
-	var reach := 2.25 if is_close_item else 14.0
-	var origin := camera.global_position
-	var destination := origin + (-camera.global_transform.basis.z * reach)
-	var query := PhysicsRayQueryParameters3D.create(origin, destination)
-	query.exclude = [player.get_rid()]
-	var hit := get_world_3d().direct_space_state.intersect_ray(query)
-	if not hit.is_empty():
-		var collider: Object = hit.get("collider")
-		if collider is CharacterBody3D and collider.is_in_group("test_targets"):
-			_hit_test_target(collider as CharacterBody3D, hit.get("position", destination))
+	var effect_position := camera.global_position + (-camera.global_transform.basis.z * 1.2)
+	_spawn_friendly_effect(effect_position)
+	hint_label.text = "Você fez um sinal de cumprimento!"
+	_update_item_display()
 
 
 func _animate_player_action() -> void:
 	var base_rotation := view_model.rotation
-	var swing := -0.15 if current_weapon >= 2 else 0.07
 	var tween := create_tween()
-	tween.tween_property(view_model, "rotation", base_rotation + Vector3(swing, 0.0, 0.0), 0.09).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
-	tween.tween_property(view_model, "rotation", base_rotation, 0.15).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
+	tween.tween_property(view_model, "rotation", base_rotation + Vector3(-0.10, 0.0, 0.06), 0.12).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
+	tween.tween_property(view_model, "rotation", base_rotation, 0.18).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
 
 
-func _hit_test_target(target: CharacterBody3D, hit_position: Vector3) -> void:
-	total_hits += 1
-	_spawn_impact_effect(hit_position)
-	for i in range(npcs.size()):
-		var data: Dictionary = npcs[i]
-		if data["root"] == target and data["state"] == "active":
-			data["energy"] = int(data["energy"]) - 1
-			if int(data["energy"]) <= 0:
-				data["state"] = "disabled"
-				data["timer"] = 2.0
-				target.set_collision_layer_value(1, false)
-				var visual: Node3D = data["visual"]
-				var fall_tween := create_tween()
-				var fall_side := -1.15 if target.global_position.x < player.global_position.x else 1.15
-				fall_tween.tween_property(visual, "rotation", Vector3(0.0, 0.0, fall_side), 0.32).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
-				hint_label.text = "NPC desativado por alguns segundos. Ele vai reaparecer!"
-			else:
-				data["state"] = "stagger"
-				data["timer"] = 0.42
-				hint_label.text = "Impacto de teste! O NPC tropeçou e vai se recuperar."
-			npcs[i] = data
-			break
-	_update_weapon_display()
 
 
-func _spawn_impact_effect(world_position: Vector3) -> void:
-	var spark := MeshInstance3D.new()
-	spark.name = "Efeito de impacto arcade"
+func _spawn_friendly_effect(world_position: Vector3) -> void:
+	var sparkle := MeshInstance3D.new()
+	sparkle.name = "Brilho de interação"
 	var sphere := SphereMesh.new()
-	sphere.radius = 0.10
-	sphere.height = 0.20
-	spark.mesh = sphere
+	sphere.radius = 0.08
+	sphere.height = 0.16
+	sparkle.mesh = sphere
 	var glow := StandardMaterial3D.new()
-	glow.albedo_color = Color(0.20, 0.86, 1.0)
+	glow.albedo_color = Color(0.25, 0.85, 1.0)
 	glow.emission_enabled = true
-	glow.emission = Color(0.08, 0.42, 0.65)
+	glow.emission = Color(0.10, 0.46, 0.72)
 	glow.roughness = 0.25
-	spark.material_override = glow
-	spark.global_position = world_position
-	add_child(spark)
+	sparkle.material_override = glow
+	sparkle.global_position = world_position
+	add_child(sparkle)
 	var tween := create_tween()
-	tween.tween_property(spark, "scale", Vector3(2.3, 2.3, 2.3), 0.16)
-	tween.tween_callback(spark.queue_free)
+	tween.tween_property(sparkle, "scale", Vector3(2.0, 2.0, 2.0), 0.25)
+	tween.tween_callback(sparkle.queue_free)
 
 
 func _update_status() -> void:
 	if status_label != null:
-		status_label.text = "NPCs: %d   |   Testes: %d   |   %s" % [npcs.size(), total_hits, WEAPON_NAMES[current_weapon]]
+		status_label.text = "NPCs ativos: %d   |   Interações: %d   |   %s" % [_active_npc_count(), total_interactions, ITEM_NAMES[current_item]]
 	if player_bar != null:
-		player_bar.value = player_integrity
+		player_bar.value = player_energy
 	if npc_count_label != null:
 		npc_count_label.text = "NPCs ativos: %d" % _active_npc_count()
 
