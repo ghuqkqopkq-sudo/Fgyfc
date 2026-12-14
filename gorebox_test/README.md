@@ -1,24 +1,26 @@
-# GOREBOX TEST v0.3
+# GOREBOX TEST v0.4
 
 Protótipo 3D em Godot 4.3 para Android.
 
 ## O que mudou nesta versão
 - Câmera em primeira pessoa, mãos visíveis e controles de toque.
+- Duas armas equipáveis com modelos 3D visíveis: pistola e espingarda 12.
+- Botão ATIRAR e botão TROCAR ARMA na tela.
+- Acertos reduzem a resistência dos inimigos; eles são removidos da arena quando derrotados.
+- A pistola tem disparo mais rápido; a espingarda tem impacto de jogo mais forte e alcance menor.
 - Arena fechada com paredes e coberturas.
-- Dois inimigos com comportamentos diferentes:
-  - **Rastreador:** patrulha e começa a perseguir quando percebe o jogador.
-  - **Sentinela:** protege uma área e só avança quando o jogador chega perto.
-- Os inimigos podem alcançar o jogador; a vida diminui e o jogador retorna ao ponto inicial quando ela acaba.
-- Lanterna e scanner são ferramentas de distração: cada uma interrompe brevemente o inimigo mais próximo.
-- Objetivo de coletar três núcleos e chegar ao portão de saída.
-- Interface mostra vida, núcleos coletados e ferramenta equipada.
+- Dois inimigos com comportamentos diferentes: Rastreador persegue o jogador; Sentinela protege uma área e avança quando o jogador se aproxima.
+- Vida do jogador e objetivo de coletar três núcleos e chegar ao portão de saída.
 
 ## Controles
 - Setas na tela: movimentar.
 - Arrastar o lado direito: olhar ao redor.
 - PULAR: saltar.
-- TROCAR: alternar entre lanterna e scanner.
-- USAR: ativar a ferramenta equipada.
+- ATIRAR: usar a arma equipada.
+- TROCAR ARMA: alternar entre pistola e espingarda 12.
+- USAR: ativar a lanterna.
+
+Os disparos usam regras simplificadas de videogame, sem simular funcionamento real de armas.
 
 O projeto fica isolado em `gorebox_test/` para não alterar os outros projetos do repositório.
 
