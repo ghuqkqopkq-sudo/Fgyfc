@@ -19,7 +19,7 @@ var move_dir := Vector2.ZERO
 var jump_requested := false
 var scanner_requested := false
 var flashlight_requested := false
-var equipped := "LANTERNA"
+var equipped := "PISTOLA"
 var enemies: Array[Dictionary] = []
 var objectives: Array[Dictionary] = []
 var status_label: Label
