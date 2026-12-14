@@ -1,4 +1,4 @@
-name: Build GOREBOX TEST v0.1 Android APK
+name: Build GOREBOX TEST v0.5 Android APK
 
 on:
   workflow_dispatch:
@@ -51,6 +51,9 @@ jobs:
       - name: Validate Godot project
         run: godot --headless --path gorebox_test --editor --quit
 
+      - name: Runtime smoke test
+        run: godot --headless --path gorebox_test --quit-after 5
+
       - name: Prepare temporary Android debug signing key
         run: |
           keytool -genkeypair -v \
@@ -61,7 +64,6 @@ jobs:
             -keyalg RSA -keysize 2048 -validity 10000 \
             -dname "CN=Android Debug,O=Android,C=US"
           test -s "$RUNNER_TEMP/debug.keystore"
-          keytool -list -keystore "$RUNNER_TEMP/debug.keystore" -storepass android -alias androiddebugkey
 
       - name: Export APK
         env:
@@ -70,13 +72,13 @@ jobs:
           GODOT_ANDROID_KEYSTORE_DEBUG_PASSWORD: android
         run: |
           test -x "$ANDROID_HOME/build-tools/34.0.0/apksigner"
-          godot --headless --verbose --path gorebox_test --export-debug "Android" "$GITHUB_WORKSPACE/GOREBOX-TEST-v0.1.apk"
-          test -s "$GITHUB_WORKSPACE/GOREBOX-TEST-v0.1.apk"
+          godot --headless --verbose --path gorebox_test --export-debug "Android" "$GITHUB_WORKSPACE/GOREBOX-TEST-v0.5.apk"
+          test -s "$GITHUB_WORKSPACE/GOREBOX-TEST-v0.5.apk"
 
       - name: Upload APK
         uses: actions/upload-artifact@v4
         with:
-          name: GOREBOX-TEST-v0.1-APK
-          path: GOREBOX-TEST-v0.1.apk
+          name: GOREBOX-TEST-v0.5-APK
+          path: GOREBOX-TEST-v0.5.apk
           if-no-files-found: error
           retention-days: 14

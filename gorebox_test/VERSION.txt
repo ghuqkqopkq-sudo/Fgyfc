@@ -1,2 +1,2 @@
-GOREBOX TEST v0.1
-Primeiro protótipo Android: área pequena, movimento, pulo, pistola arcade, faca de treino e dois NPCs-alvo.
+GOREBOX TEST v0.5
+NPCs com IA simples e fuga ao serem mirados, props arcade, animacao de tropeço/retorno, menu e status.
