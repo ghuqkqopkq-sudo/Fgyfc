@@ -56,13 +56,10 @@ jobs:
           mkdir -p "$HOME/.android"
           keytool -genkeypair -v -keystore "$HOME/.android/debug.keystore" -storepass android -alias androiddebugkey -keypass android -dname "CN=Android Debug,O=Android,C=US" -keyalg RSA -keysize 2048 -validity 10000
 
-      - name: Import project and install Gradle build template
+      - name: Prepare Android build output folder
         run: |
           set -euo pipefail
-          mkdir -p StickWarMobile/android/build build
-          unzip -q "$HOME/.local/share/godot/export_templates/4.4.1.stable/android_source.zip" -d StickWarMobile/android/build
-          test -n "$(find StickWarMobile/android/build -maxdepth 2 -type f -print -quit)"
-          timeout 300 godot --headless --editor --path StickWarMobile --quit
+          mkdir -p StickWarMobile/build
 
       - name: Configure Godot Android SDK paths
         run: |
@@ -79,10 +76,10 @@ jobs:
       - name: Export APK
         run: |
           set -euo pipefail
-          mkdir -p StickWarMobile/build
-          timeout 600 godot --headless --verbose --path StickWarMobile --export-debug "Android" build/StickWarMobile.apk
-          test -s StickWarMobile/build/StickWarMobile.apk
-          file StickWarMobile/build/StickWarMobile.apk
+          APK_PATH="$GITHUB_WORKSPACE/StickWarMobile/build/StickWarMobile.apk"
+          timeout 600 godot --headless --verbose --path StickWarMobile --install-android-build-template --export-debug "Android" "$APK_PATH"
+          test -s "$APK_PATH"
+          file "$APK_PATH"
 
       - name: Upload APK
         uses: actions/upload-artifact@v4
