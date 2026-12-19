@@ -13,7 +13,7 @@ permissions:
 jobs:
   android:
     runs-on: ubuntu-latest
-    timeout-minutes: 15
+    timeout-minutes: 20
     steps:
       - name: Checkout
         uses: actions/checkout@v4
@@ -53,13 +53,9 @@ jobs:
 
       - name: Configure Android signing for debug APK
         run: |
+          set -euo pipefail
           mkdir -p "$HOME/.android"
           keytool -genkeypair -v -keystore "$HOME/.android/debug.keystore" -storepass android -alias androiddebugkey -keypass android -dname "CN=Android Debug,O=Android,C=US" -keyalg RSA -keysize 2048 -validity 10000
-
-      - name: Prepare Android build output folder
-        run: |
-          set -euo pipefail
-          mkdir -p StickWarMobile/build
 
       - name: Configure Godot Android SDK paths
         run: |
@@ -73,13 +69,24 @@ jobs:
           EOF
           cat "$HOME/.config/godot/editor_settings-4.4.tres"
 
+      - name: Import project and install Gradle build template
+        run: |
+          set -euo pipefail
+          cd "$GITHUB_WORKSPACE/StickWarMobile"
+          mkdir -p build android/build
+          godot --headless --editor --path . --quit
+          godot --headless --path . --install-android-build-template
+          test -s "$HOME/.local/share/godot/export_templates/4.4.1.stable/android_source.zip"
+
       - name: Export APK
         run: |
           set -euo pipefail
-          APK_PATH="$GITHUB_WORKSPACE/StickWarMobile/build/StickWarMobile.apk"
-          timeout 600 godot --headless --verbose --path StickWarMobile --install-android-build-template --export-debug "Android" "$APK_PATH"
-          test -s "$APK_PATH"
-          file "$APK_PATH"
+          cd "$GITHUB_WORKSPACE/StickWarMobile"
+          mkdir -p build
+          test -d build
+          timeout 600 godot --headless --verbose --path . --export-debug "Android" "build/StickWarMobile.apk"
+          test -s "build/StickWarMobile.apk"
+          file "build/StickWarMobile.apk"
 
       - name: Upload APK
         uses: actions/upload-artifact@v4
