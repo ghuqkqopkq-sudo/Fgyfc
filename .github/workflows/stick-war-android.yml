@@ -79,14 +79,15 @@ jobs:
       - name: Export APK
         run: |
           set -euo pipefail
+          mkdir -p StickWarMobile/build
           timeout 600 godot --headless --verbose --path StickWarMobile --export-debug "Android" build/StickWarMobile.apk
-          test -s build/StickWarMobile.apk
-          file build/StickWarMobile.apk
+          test -s StickWarMobile/build/StickWarMobile.apk
+          file StickWarMobile/build/StickWarMobile.apk
 
       - name: Upload APK
         uses: actions/upload-artifact@v4
         with:
           name: StickWarMobile-APK
-          path: build/StickWarMobile.apk
+          path: StickWarMobile/build/StickWarMobile.apk
           if-no-files-found: error
           retention-days: 30
