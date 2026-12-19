@@ -1,0 +1,29 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="512" height="512" viewBox="0 0 512 512">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#122b48"/>
+      <stop offset="1" stop-color="#245d82"/>
+    </linearGradient>
+    <linearGradient id="stone" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#d8e2e9"/>
+      <stop offset="1" stop-color="#8498aa"/>
+    </linearGradient>
+  </defs>
+  <rect x="12" y="12" width="488" height="488" rx="94" fill="url(#bg)"/>
+  <circle cx="390" cy="112" r="48" fill="#ffdc83" opacity=".95"/>
+  <path d="M54 370 L116 290 L184 352 L256 255 L336 350 L407 286 L462 370Z" fill="#416f6c" opacity=".75"/>
+  <path d="M86 388V228h74v-48h58v48h76v160Z" fill="url(#stone)" stroke="#edf3f6" stroke-width="9" stroke-linejoin="round"/>
+  <path d="M72 232h96v-56h38v56h104v176H72Z" fill="#8498aa" opacity=".25"/>
+  <path d="M108 388v-78q0-35 35-35t35 35v78" fill="#20364b" stroke="#e7eef4" stroke-width="10"/>
+  <path d="M237 388V282h34v106" fill="#20364b" stroke="#e7eef4" stroke-width="8"/>
+  <path d="M310 388V246h92v142" fill="#b6c5d0" stroke="#edf3f6" stroke-width="9"/>
+  <path d="M328 246v-54h28v54h28v-54h28v54" fill="#b6c5d0" stroke="#edf3f6" stroke-width="8" stroke-linejoin="round"/>
+  <path d="M350 192v-70" stroke="#263b50" stroke-width="9" stroke-linecap="round"/>
+  <path d="M354 125l76 18-76 28Z" fill="#ffca58" stroke="#fff0bd" stroke-width="5" stroke-linejoin="round"/>
+  <circle cx="205" cy="125" r="26" fill="#f2c79c"/>
+  <path d="M205 155v78M205 174l-31 30M205 174l29 26M205 232l-23 34M205 232l24 34" fill="none" stroke="#e7f0f6" stroke-width="13" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M181 112q24-28 48 0" fill="none" stroke="#2d4053" stroke-width="13" stroke-linecap="round"/>
+  <path d="M155 204l-15 25 30 13 16-26Z" fill="#6fc2e7" stroke="#e8f5fb" stroke-width="5"/>
+  <path d="M231 200l25 23-22 19-22-23Z" fill="#f0a16d" stroke="#fff0df" stroke-width="5"/>
+  <path d="M50 421h412" stroke="#f3cd72" stroke-width="12" stroke-linecap="round"/>
+</svg>
