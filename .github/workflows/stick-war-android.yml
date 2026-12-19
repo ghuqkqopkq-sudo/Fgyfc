@@ -48,8 +48,9 @@ jobs:
           mkdir -p "$RUNNER_TEMP/godot/templates"
           unzip -q "$RUNNER_TEMP/godot/export_templates.tpz" -d "$RUNNER_TEMP/godot/templates"
           cp -R "$RUNNER_TEMP/godot/templates/templates/." "$HOME/.local/share/godot/export_templates/4.4.1.stable/"
-          test -s "$HOME/.local/share/godot/export_templates/4.4.1.stable/android_source.zip"
           test -s "$HOME/.local/share/godot/export_templates/4.4.1.stable/android_debug.apk"
+          test -s "$HOME/.local/share/godot/export_templates/4.4.1.stable/version.txt"
+          test "$(head -n 1 "$HOME/.local/share/godot/export_templates/4.4.1.stable/version.txt")" = "4.4.1.stable"
 
       - name: Configure Android signing for debug APK
         run: |
@@ -57,12 +58,10 @@ jobs:
           mkdir -p "$HOME/.android"
           keytool -genkeypair -v -keystore "$HOME/.android/debug.keystore" -storepass android -alias androiddebugkey -keypass android -dname "CN=Android Debug,O=Android,C=US" -keyalg RSA -keysize 2048 -validity 10000
 
-      - name: Prepare Android Gradle template and output folder
+      - name: Import project and prepare APK output folder
         run: |
           set -euo pipefail
-          mkdir -p StickWarMobile/build StickWarMobile/android/build
-          unzip -q "$HOME/.local/share/godot/export_templates/4.4.1.stable/android_source.zip" -d StickWarMobile/android/build
-          test -n "$(find StickWarMobile/android/build -maxdepth 2 -type f -print -quit)"
+          mkdir -p StickWarMobile/build
           timeout 300 godot --headless --editor --path StickWarMobile --quit
 
       - name: Configure Godot Android SDK paths
