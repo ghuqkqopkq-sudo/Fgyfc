@@ -1,0 +1,9 @@
+{
+  "name": "Neon City",
+  "short_name": "Neon City",
+  "start_url": "./",
+  "display": "fullscreen",
+  "background_color": "#101a25",
+  "theme_color": "#101a25",
+  "orientation": "landscape"
+}
