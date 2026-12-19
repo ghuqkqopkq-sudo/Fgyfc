@@ -117,23 +117,23 @@ const buildingColors=[[.56,.39,.31],[.69,.56,.42],[.35,.49,.54],[.48,.43,.56],[.
 const rand=n=>{const x=Math.sin(n*127.1+311.7)*43758.5453;return x-Math.floor(x)};
 for(let gz=0;gz<5;gz++)for(let gx=0;gx<5;gx++){
  const baseX=gx*CELL+CELL/2,baseZ=gz*CELL+CELL/2;
- for(let k=0;k<3;k++){
+ for(let k=0;k<2;k++){
   const rw=rand(gx*81+gz*17+k*12),rz=rand(gx*25+gz*91+k*13);
   const w=78+rw*105,d=72+rz*105,h=18+rand(gx*18+gz*55+k*5)*80;
   const x=baseX+(k-1)*135+(rand(gx*15+gz*31+k)*28),z=baseZ+(rand(gx*35+gz*14+k*5)-.5)*230;
   buildings.push({x,z,w,d,h,c:buildingColors[Math.floor(rand(gx*8+gz*21+k)*buildingColors.length)]});
  }
- for(let t=0;t<3;t++)trees.push({x:baseX+(rand(gx*35+gz*21+t)*220-110),z:baseZ+(rand(gx*19+gz*44+t*2)*220-110)});
+ for(let t=0;t<1;t++)trees.push({x:baseX+(rand(gx*35+gz*21+t)*220-110),z:baseZ+(rand(gx*19+gz*44+t*2)*220-110)});
 }
-for(let i=0;i<22;i++)pedestrians.push({x:100+rand(i+2)*2400,z:100+rand(i+21)*2400,yaw:rand(i+33)*Math.PI*2,speed:1.1+rand(i+9)*1.3,turn:rand(i+42)*3,originX:0,originZ:0});
+for(let i=0;i<12;i++)pedestrians.push({x:100+rand(i+2)*2400,z:100+rand(i+21)*2400,yaw:rand(i+33)*Math.PI*2,speed:1.1+rand(i+9)*1.3,turn:rand(i+42)*3,originX:0,originZ:0});
 const carColors=[[.79,.21,.16],[.12,.48,.61],[.84,.62,.22],[.63,.68,.68],[.24,.31,.55],[.72,.31,.49],[.19,.48,.37]];
-for(let i=0;i<10;i++){
+for(let i=0;i<7;i++){
  const x=260+rand(i+88)*2150,z=250+rand(i+99)*2150;
  cars.push({x,z,yaw:rand(i+100)*Math.PI*2,speed:0,color:carColors[i%carColors.length],type:i%3===0?"suv":i%3===1?"compact":"sport",parked:true,stolen:false});
 }
 cars.push({x:455,z:520,yaw:0,speed:0,color:[.86,.57,.18],type:"compact",parked:true,stolen:false});
-for(let i=0;i<14;i++)traffic.push({vertical:i%2===0,lane:Math.floor(rand(i+140)*5)*CELL+(rand(i+150)>.5?31:-31),pos:rand(i+160)*WORLD,dir:rand(i+170)>.5?1:-1,speed:8+rand(i+180)*8,color:carColors[i%carColors.length]});
-for(let i=0;i<20;i++)lamps.push({x:Math.floor(rand(i+250)*5)*CELL+(rand(i+260)>.5?62:-62),z:Math.floor(rand(i+270)*5)*CELL+(rand(i+280)>.5?62:-62)});
+for(let i=0;i<8;i++)traffic.push({vertical:i%2===0,lane:Math.floor(rand(i+140)*5)*CELL+(rand(i+150)>.5?31:-31),pos:rand(i+160)*WORLD,dir:rand(i+170)>.5?1:-1,speed:8+rand(i+180)*8,color:carColors[i%carColors.length]});
+for(let i=0;i<12;i++)lamps.push({x:Math.floor(rand(i+250)*5)*CELL+(rand(i+260)>.5?62:-62),z:Math.floor(rand(i+270)*5)*CELL+(rand(i+280)>.5?62:-62)});
 function toast(text){const e=$("toast");e.textContent=text;e.classList.add("show");toastTimer=2.2}
 function dist2(a,b){return Math.hypot(a.x-b.x,a.z-b.z)}
 function clamp(v,a,b){return Math.max(a,Math.min(b,v))}
@@ -207,15 +207,11 @@ function update(dt){
  $("locationLabel").textContent=player.z>2150?"MARINA · ORLA":player.x<600&&player.z<600?"BAIRRO ANTIGO":"CENTRO · NEON CITY";
 }
 function drawPerson(x,z,yaw,colors,step=0,isMain=false){
- const stride=Math.sin(step)*.12;
- draw(box,x,.88,z,.52,.78,.30,colors.shirt,yaw);
- draw(sphere,x,1.48,z,.34,.34,.34,colors.skin,yaw);
- draw(box,x,1.65,z,.38,.13,.37,colors.hair,yaw);
- draw(box,x-.34,.88+stride,z,.20,.67,.22,colors.pants,yaw);
- draw(box,x+.34,.88-stride,z,.20,.67,.22,colors.pants,yaw);
- draw(box,x-.39,1.02,z,.17,.57,.19,colors.shirt,yaw);
- draw(box,x+.39,1.02,z,.17,.57,.19,colors.shirt,yaw);
- draw(sphere,x,1.08,z,.12,.12,.12,colors.skin,yaw);
+ const stride=Math.sin(step)*.10;
+ draw(box,x,.92,z,.57,.82,.32,colors.shirt,yaw);
+ draw(sphere,x,1.52,z,.34,.36,.34,colors.skin,yaw);
+ draw(box,x,1.70,z,.39,.12,.38,colors.hair,yaw);
+ draw(box,x+stride*.35,.38,z,.40,.58,.27,colors.pants,yaw);
 }
 function drawVehicle(c){
  const yaw=c.yaw||0,bodyColor=c.police?C.police:c.color;
@@ -251,7 +247,7 @@ function render(){
   draw(box,v+ROAD*.59,.05,HALF,11,.20,WORLD,C.sidewalk);
   draw(box,HALF,.05,v-ROAD*.59,WORLD,.20,11,C.sidewalk);
   draw(box,HALF,.05,v+ROAD*.59,WORLD,.20,11,C.sidewalk);
-  for(let j=0;j<7;j++){
+  for(let j=0;j<4;j++){
    const p=j*CELL+90;
    draw(box,v,.09,p, .12,.04,25,C.line);
    draw(box,p,.09,v,25,.04,.12,C.line);
@@ -261,10 +257,8 @@ function render(){
  for(const b of buildings){
   draw(box,b.x,b.h/2,b.z,b.w,b.h,b.d,b.c);
   draw(box,b.x,b.h+.16,b.z,b.w+1,.32,b.d+1,[.25,.29,.30]);
-  for(let row=0;row<Math.min(4,Math.floor(b.h/16));row++){
-   draw(box,b.x,b.h*.25+row*12,b.z+b.d*.505,b.w*.72,3,.09,C.window);
-  }
-  draw(box,b.x,b.h*.28,b.z-b.d*.505,b.w*.72,3,.09,C.window);
+  draw(box,b.x,b.h*.38,b.z+b.d*.505,b.w*.70,Math.max(2,b.h*.16),.09,C.window);
+  draw(box,b.x,b.h*.38,b.z-b.d*.505,b.w*.70,Math.max(2,b.h*.16),.09,C.window);
   if(b.h>60)draw(box,b.x,b.h+2,b.z,.45,.4,.45,C.gold);
  }
  // Árvores, postes e vegetação.
@@ -299,7 +293,7 @@ function render(){
  // Personagem principal em terceira pessoa.
  if(!player.car)drawPerson(player.x,player.z,player.yaw,characters[player.character],player.step,true);
  // Queda de chuva leve desenhada em espaço do mundo.
- if(weather){for(let i=0;i<42;i++){const x=player.x+(rand(i+elapsed*70)-.5)*32,z=player.z+(rand(i+elapsed*31)-.5)*32;draw(box,x,4+rand(i)*4-elapsed%1,z,.025,1.6,.025,[.48,.65,.74])}}
+ if(weather){for(let i=0;i<16;i++){const x=player.x+(rand(i+elapsed*70)-.5)*32,z=player.z+(rand(i+elapsed*31)-.5)*32;draw(box,x,4+rand(i)*4-elapsed%1,z,.025,1.6,.025,[.48,.65,.74])}}
 }
 function drawMini(){
  const s=mini.width/WORLD;mctx.fillStyle="#183b3c";mctx.fillRect(0,0,mini.width,mini.height);
