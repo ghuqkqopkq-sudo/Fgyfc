@@ -2,10 +2,10 @@
 config_version=5
 
 [application]
-config/name="Stick War Mobile"
+config/name="Stick War: Confronto Épico"
 run/main_scene="res://main.tscn"
 config/features=PackedStringArray("4.4", "GL Compatibility")
-config/description="A 2D stickman strategy game prototype for Android."
+config/description="Aprimoramento 2D de estratégia com tropas, ondas inimigas e batalha de dez minutos."
 
 [display]
 window/size/viewport_width=1280
