@@ -13,6 +13,7 @@ permissions:
 jobs:
   android:
     runs-on: ubuntu-latest
+    timeout-minutes: 12
     steps:
       - name: Checkout
         uses: actions/checkout@v4
@@ -58,9 +59,9 @@ jobs:
         run: |
           set -euo pipefail
           mkdir -p build
-          godot --headless --editor --path StickWarMobile --quit
-          godot --headless --editor --path StickWarMobile --install-android-build-template
-          godot --headless --verbose --path StickWarMobile --export-debug "Android" build/StickWarMobile.apk
+          timeout 300 godot --headless --editor --path StickWarMobile --quit
+          timeout 300 godot --headless --editor --path StickWarMobile --install-android-build-template --quit
+          timeout 300 godot --headless --verbose --path StickWarMobile --export-debug "Android" build/StickWarMobile.apk
           test -s build/StickWarMobile.apk
           file build/StickWarMobile.apk
 
