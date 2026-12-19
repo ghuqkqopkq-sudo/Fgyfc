@@ -1,0 +1,62 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="theme-color" content="#101a25">
+<meta name="description" content="Neon City — aventura original de direção em mundo aberto.">
+<title>Neon City</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<main id="gameRoot">
+<canvas id="game" aria-label="Cidade e jogo"></canvas>
+<header class="hud">
+  <div class="brand"><div class="brand-mark">N</div><div><strong>NEON CITY</strong><small>AVENTURA URBANA</small></div></div>
+  <div class="stats">
+    <div class="stat"><small>CARTEIRA</small><strong id="money">R$ 1.200</strong></div>
+    <div class="stat"><small>REPUTAÇÃO</small><strong id="rep">0</strong></div>
+  </div>
+</header>
+<section class="mission-card">
+  <div class="mission-kicker"><span class="pulse"></span> TRABALHO DISPONÍVEL</div>
+  <strong id="missionName">Entrega no Farol</strong>
+  <p id="missionText">Chegue ao marcador dourado para concluir a entrega.</p>
+  <div class="mission-foot"><span id="missionReward">RECOMPENSA R$ 250</span><span id="missionDistance">-- m</span></div>
+</section>
+<canvas id="miniMap" width="180" height="180"></canvas>
+<div id="toast" class="toast">Bem-vindo a Neon City!</div>
+<div class="touch-controls">
+  <div id="joystick" class="joystick" aria-label="Controle de direção"><div id="stick" class="stick"></div></div>
+  <div class="right-controls">
+    <button id="interact" class="control-btn interact">ENTRAR<br><b>↗</b></button>
+    <button id="accelerate" class="control-btn accel">ACELERAR<br><b>▲</b></button>
+    <button id="brake" class="control-btn brake">FREAR<br><b>▼</b></button>
+    <button id="missionBtn" class="small-btn">MISSÃO</button>
+  </div>
+</div>
+<section id="missionPanel" class="panel hidden">
+  <button id="closePanel" class="close">×</button>
+  <div class="panel-tag">CENTRAL DA CIDADE</div>
+  <h2>Trabalhos disponíveis</h2>
+  <p>Explore a cidade, dirija e complete desafios de entrega e direção.</p>
+  <div class="job"><b>01 · Entrega no Farol</b><span>Dirija até o destino marcado no mapa.</span><strong>R$ 250</strong></div>
+  <div class="job"><b>02 · Passeio pela Orla</b><span>Depois da primeira entrega, um novo destino será liberado.</span><strong>R$ 350</strong></div>
+  <div class="job"><b>03 · Circuito do Centro</b><span>Complete o próximo percurso pela cidade.</span><strong>R$ 500</strong></div>
+  <p class="hint">Dica: aproxime-se de um carro estacionado e toque em ENTRAR / SAIR.</p>
+</section>
+<section id="startScreen" class="start-screen">
+  <div class="start-card">
+    <div class="start-logo">N<span>C</span></div>
+    <p class="eyebrow">CIDADE ABERTA · VERSÃO 0.1</p>
+    <h1>NEON CITY</h1>
+    <p class="intro">Uma cidade viva. Carros, ruas, entregas e liberdade para explorar.</p>
+    <button id="startBtn" class="start-btn">COMEÇAR A JOGAR <span>➜</span></button>
+    <small>Projeto original para celular · controles na tela</small>
+  </div>
+</section>
+</main>
+<script src="game.js"></script>
+</body>
+</html>
