@@ -225,7 +225,7 @@ function drawVehicle(c){
  draw(box,c.x,1.25,c.z-.12,w*.75,.72,l*.48,c.police?[.75,.81,.83]:[.12,.23,.28],yaw);
  draw(box,c.x,1.28,c.z-.15,w*.63,.53,l*.37,c.police?[.18,.33,.42]:[.24,.42,.48],yaw);
  const wheelColor=[.035,.045,.052];
- for(const side of [-1,1])for(const front of [-1,1])draw(cylinder,c.x+Math.cos(yaw)*side*w*.48+Math.sin(yaw)*front*l*.31,.36,c.z-Math.sin(yaw)*side*w*.48-Math.cos(yaw)*front*l*.31,.24,.52,.52,wheelColor,yaw);
+ for(const side of [-1,1])for(const front of [-1,1])draw(box,c.x+Math.cos(yaw)*side*w*.48+Math.sin(yaw)*front*l*.31,.36,c.z-Math.sin(yaw)*side*w*.48-Math.cos(yaw)*front*l*.31,.22,.48,.56,wheelColor,yaw);
  draw(box,c.x, .82,c.z-l*.47,.42,.14,.08,[.98,.85,.55],yaw);
  draw(box,c.x,.82,c.z+l*.47,.42,.14,.08,[.72,.12,.08],yaw);
  if(c.police){const flash=Math.sin(policeFlash)>0;draw(box,c.x,1.68,c.z-.15,.65,.13,.28,flash?[.95,.12,.12]:[.13,.38,.95],yaw)}
