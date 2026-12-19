@@ -1,0 +1,41 @@
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+:root{font-family:Inter,system-ui,Arial,sans-serif;color:#f4f7fb;background:#101a25}
+html,body,#gameRoot{margin:0;width:100%;height:100%;overflow:hidden}
+body{touch-action:none;user-select:none}
+#game{position:absolute;inset:0;width:100%;height:100%;display:block}
+.hud{position:absolute;z-index:3;top:env(safe-area-inset-top,8px);left:12px;right:12px;display:flex;justify-content:space-between;align-items:flex-start;pointer-events:none}
+.brand{display:flex;align-items:center;gap:9px;padding:8px 12px;background:#0e1a24d9;border:1px solid #9fb5c42a;border-radius:13px;backdrop-filter:blur(8px)}
+.brand-mark{width:34px;height:34px;border-radius:10px;background:linear-gradient(145deg,#18d6bb,#3189d8);display:grid;place-items:center;color:#07151b;font-weight:1000;font-size:22px}
+.brand strong{display:block;letter-spacing:1.8px;font-size:12px}.brand small{display:block;color:#99afbf;font-size:8px;letter-spacing:1.5px;margin-top:2px}
+.stats{display:flex;gap:7px}.stat{min-width:82px;padding:8px 11px;background:#0e1a24d9;border:1px solid #9fb5c42a;border-radius:12px;text-align:right;backdrop-filter:blur(8px)}.stat small{display:block;font-size:8px;letter-spacing:1.2px;color:#9bb0be}.stat strong{font-size:13px}
+.mission-card{position:absolute;top:72px;left:12px;width:min(255px,44vw);padding:12px 14px;background:linear-gradient(145deg,#101e2be8,#122c39df);border:1px solid #42cfbd66;border-radius:13px;z-index:2;box-shadow:0 8px 28px #06121b55;pointer-events:none}
+.mission-kicker{font-size:8px;letter-spacing:1.2px;color:#69e2ce;font-weight:800;margin-bottom:7px}.pulse{display:inline-block;width:6px;height:6px;background:#4ee4be;border-radius:50%;margin-right:5px;box-shadow:0 0 9px #4ee4be}
+.mission-card>strong{font-size:13px}.mission-card p{font-size:10px;color:#b5c8d2;line-height:1.4;margin:6px 0 9px}.mission-foot{display:flex;justify-content:space-between;color:#ffd17a;font-size:9px;font-weight:800;letter-spacing:.5px}
+#miniMap{position:absolute;z-index:2;right:13px;top:76px;width:clamp(108px,24vw,164px);height:auto;aspect-ratio:1;border-radius:14px;border:1px solid #d5e7ed55;box-shadow:0 6px 22px #06121b88;background:#132631;pointer-events:none}
+.toast{position:absolute;z-index:5;top:50%;left:50%;transform:translate(-50%,-50%);padding:10px 15px;border-radius:11px;background:#0b1723e8;border:1px solid #6bd7c988;color:#eafaf8;font-size:12px;font-weight:700;opacity:0;transition:opacity .2s;pointer-events:none;white-space:nowrap}.toast.show{opacity:1}
+.touch-controls{position:absolute;z-index:4;left:0;right:0;bottom:env(safe-area-inset-bottom,12px);height:150px;pointer-events:none}
+.joystick{position:absolute;left:20px;bottom:10px;width:116px;height:116px;border-radius:50%;background:#06151c88;border:2px solid #c5e1e444;box-shadow:inset 0 0 22px #0008;pointer-events:auto;touch-action:none}
+.stick{position:absolute;left:33px;top:33px;width:46px;height:46px;border-radius:50%;background:linear-gradient(145deg,#e5ffff,#7aaebb);border:2px solid #fff9;box-shadow:0 4px 12px #0008}
+.right-controls{position:absolute;right:15px;bottom:5px;width:205px;height:145px;pointer-events:none}
+.control-btn,.small-btn{position:absolute;border:1px solid #d6f7f155;color:#f6ffff;font-weight:900;letter-spacing:.6px;background:#102a38d9;box-shadow:0 4px 12px #0008;pointer-events:auto;touch-action:none}
+.control-btn{width:67px;height:62px;border-radius:16px;font-size:8px;line-height:1.3}
+.control-btn b{font-size:19px;display:block;margin-top:1px}
+.interact{right:74px;top:2px;background:#8c6426ed;border-color:#ffe1a088}
+.accel{right:0;top:33px;background:#147e70ed}.brake{right:74px;bottom:0;background:#32485aed}
+.small-btn{right:0;top:0;width:68px;height:27px;border-radius:9px;font-size:8px}
+.control-btn:active,.small-btn:active,.start-btn:active{filter:brightness(1.3);transform:scale(.96)}
+.start-screen{position:absolute;z-index:10;inset:0;display:grid;place-items:center;background:linear-gradient(120deg,#07131ddf,#0c2938c9),radial-gradient(circle at 75% 15%,#26b7a355,transparent 45%);backdrop-filter:blur(5px)}
+.start-screen.hidden{display:none}
+.start-card{width:min(440px,88vw);padding:27px 25px;text-align:center;border:1px solid #8be4d533;border-radius:24px;background:#101e2bec;box-shadow:0 24px 80px #0009}
+.start-logo{font-weight:1000;font-size:44px;letter-spacing:-5px;color:#48dfc5}.start-logo span{color:#f6c66e}
+.eyebrow,.panel-tag{font-size:9px;letter-spacing:2px;color:#76d9c9;font-weight:900}
+.start-card h1{font-size:clamp(30px,7vw,49px);letter-spacing:3px;margin:4px 0 8px}
+.intro{max-width:300px;margin:0 auto 22px;color:#b5c7d1;font-size:13px;line-height:1.55}
+.start-btn{width:100%;padding:15px 18px;border:0;border-radius:13px;background:linear-gradient(100deg,#30cdb4,#58a9d7);color:#082129;font-weight:1000;letter-spacing:1px;font-size:12px}
+.start-btn span{float:right;font-size:17px;line-height:12px}.start-card>small{display:block;margin-top:15px;color:#7894a4;font-size:9px}
+.panel{position:absolute;z-index:8;left:50%;top:50%;transform:translate(-50%,-50%);width:min(410px,90vw);padding:24px;border-radius:20px;background:#101e2cf5;border:1px solid #65d5c655;box-shadow:0 20px 70px #000b}
+.panel.hidden{display:none}.panel h2{margin:8px 0;font-size:22px}.panel p{font-size:12px;line-height:1.5;color:#b7c9d3}.close{position:absolute;right:13px;top:10px;border:0;background:transparent;color:#fff;font-size:26px}
+.job{padding:12px 13px;margin-top:9px;border-radius:12px;background:#192f3c;border:1px solid #91bdc522}.job b,.job span{display:block}.job b{font-size:12px}.job span{font-size:10px;color:#a8bdc8;margin:5px 0}.job strong{font-size:11px;color:#ffd27e}
+.hint{padding-top:8px;border-top:1px solid #ffffff1a}
+@media(orientation:portrait){.mission-card{top:72px;width:56vw}.right-controls{right:8px;bottom:8px}.joystick{left:8px;bottom:8px;width:104px;height:104px}.stick{left:29px;top:29px}.touch-controls{height:135px}.control-btn{width:58px;height:56px}.interact{right:65px}.brake{right:65px}.right-controls{width:185px}.accel{right:0}#miniMap{top:auto;bottom:153px;right:10px;width:100px}.mission-card p{font-size:9px}}
+@media(min-width:900px){.joystick{left:36px}.right-controls{right:34px}.mission-card{left:20px;top:82px}}
