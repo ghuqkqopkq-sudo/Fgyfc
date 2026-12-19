@@ -1,0 +1,7 @@
+{
+  "appId": "com.neoncity.mobile",
+  "appName": "Neon City",
+  "webDir": "www",
+  "bundledWebRuntime": false,
+  "server": {"androidScheme": "https"}
+}
