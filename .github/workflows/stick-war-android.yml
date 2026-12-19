@@ -13,7 +13,7 @@ permissions:
 jobs:
   android:
     runs-on: ubuntu-latest
-    timeout-minutes: 12
+    timeout-minutes: 15
     steps:
       - name: Checkout
         uses: actions/checkout@v4
@@ -29,8 +29,9 @@ jobs:
 
       - name: Install Android platform and build tools
         run: |
+          set -euo pipefail
           sdkmanager --install "platform-tools" "platforms;android-35" "build-tools;35.0.0" "ndk;23.2.8568313"
-          yes | sdkmanager --licenses
+          yes | sdkmanager --licenses || true
 
       - name: Install Godot 4.4.1 and Android export templates
         run: |
@@ -47,21 +48,26 @@ jobs:
           mkdir -p "$RUNNER_TEMP/godot/templates"
           unzip -q "$RUNNER_TEMP/godot/export_templates.tpz" -d "$RUNNER_TEMP/godot/templates"
           cp -R "$RUNNER_TEMP/godot/templates/templates/." "$HOME/.local/share/godot/export_templates/4.4.1.stable/"
-          "$GODOT_BIN" --version
           test -s "$HOME/.local/share/godot/export_templates/4.4.1.stable/android_source.zip"
+          test -s "$HOME/.local/share/godot/export_templates/4.4.1.stable/android_debug.apk"
 
       - name: Configure Android signing for debug APK
         run: |
           mkdir -p "$HOME/.android"
           keytool -genkeypair -v -keystore "$HOME/.android/debug.keystore" -storepass android -alias androiddebugkey -keypass android -dname "CN=Android Debug,O=Android,C=US" -keyalg RSA -keysize 2048 -validity 10000
 
-      - name: Import Godot project and export APK
+      - name: Import project and install Gradle build template
         run: |
           set -euo pipefail
-          mkdir -p build
+          mkdir -p StickWarMobile/android/build build
+          unzip -q "$HOME/.local/share/godot/export_templates/4.4.1.stable/android_source.zip" -d StickWarMobile/android/build
+          test -n "$(find StickWarMobile/android/build -maxdepth 2 -type f -print -quit)"
           timeout 300 godot --headless --editor --path StickWarMobile --quit
-          timeout 300 godot --headless --editor --path StickWarMobile --install-android-build-template --quit
-          timeout 300 godot --headless --verbose --path StickWarMobile --export-debug "Android" build/StickWarMobile.apk
+
+      - name: Export APK
+        run: |
+          set -euo pipefail
+          timeout 600 godot --headless --verbose --path StickWarMobile --export-debug "Android" build/StickWarMobile.apk
           test -s build/StickWarMobile.apk
           file build/StickWarMobile.apk
 
