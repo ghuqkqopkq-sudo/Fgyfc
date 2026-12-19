@@ -31,6 +31,9 @@ var match_over := false
 var paused := false
 var fury_time := 0.0
 var fury_cooldown := 0.0
+var rain_cooldown := 0.0
+var repair_cooldown := 0.0
+var shield_time := 0.0
 var shake := 0.0
 var sky_cloud_offset := 0.0
 var banner_wave := 1
@@ -56,6 +59,9 @@ func _start_match() -> void:
 	paused = false
 	fury_time = 0.0
 	fury_cooldown = 0.0
+	rain_cooldown = 0.0
+	repair_cooldown = 0.0
+	shield_time = 0.0
 	banner_wave = 1
 	show_wave_text = 2.2
 	message = "Monte seu exército e proteja seu castelo!"
@@ -91,6 +97,9 @@ func _process(delta: float) -> void:
 	show_wave_text = maxf(0.0, show_wave_text - delta)
 	fury_time = maxf(0.0, fury_time - delta)
 	fury_cooldown = maxf(0.0, fury_cooldown - delta)
+	rain_cooldown = maxf(0.0, rain_cooldown - delta)
+	repair_cooldown = maxf(0.0, repair_cooldown - delta)
+	shield_time = maxf(0.0, shield_time - delta)
 	shake = maxf(0.0, shake - delta * 18.0)
 
 	passive_gold_timer += delta
@@ -204,7 +213,8 @@ func _process_units(delta: float) -> void:
 				if team == 0:
 					enemy_hp = maxf(0.0, enemy_hp - castle_damage)
 				else:
-					base_hp = maxf(0.0, base_hp - castle_damage)
+					var final_damage := castle_damage * (0.45 if shield_time > 0.0 else 1.0)
+					base_hp = maxf(0.0, base_hp - final_damage)
 				unit["attack_flash"] = 0.22
 				unit["cool"] = cooldown
 				shake = maxf(shake, 2.5)
@@ -473,9 +483,22 @@ func _draw_bottom_panel() -> void:
 	var fury_label := "100 OURO" if fury_cooldown <= 0.0 else "RECARGA %02dS" % int(ceil(fury_cooldown))
 	draw_string(ThemeDB.fallback_font, Vector2(909, 662), fury_label, HORIZONTAL_ALIGNMENT_LEFT, 150, 15, GOLD)
 	draw_string(ThemeDB.fallback_font, Vector2(909, 684), "ATAQUE RÁPIDO", HORIZONTAL_ALIGNMENT_LEFT, 155, 12, Color("#ffe7bb"))
-	draw_string(ThemeDB.fallback_font, Vector2(1085, 632), "TOQUE NAS TROPAS", HORIZONTAL_ALIGNMENT_LEFT, 180, 14, Color("#a9c4d7"))
-	draw_string(ThemeDB.fallback_font, Vector2(1085, 655), "PARA TREINAR", HORIZONTAL_ALIGNMENT_LEFT, 180, 14, Color("#a9c4d7"))
-	draw_string(ThemeDB.fallback_font, Vector2(1085, 683), "BATALHA DE 10 MIN", HORIZONTAL_ALIGNMENT_LEFT, 180, 13, Color("#f3d58d"))
+	var rain_rect := Rect2(1074, 608, 94, 92)
+	var rain_ready := gold >= 80 and rain_cooldown <= 0.0 and not match_over
+	draw_rect(rain_rect, Color("#315e86") if rain_ready else Color("#303d4b"))
+	draw_rect(rain_rect, Color("#8dc9ed"), false, 2.0)
+	draw_string(ThemeDB.fallback_font, Vector2(1082, 635), "CHUVA", HORIZONTAL_ALIGNMENT_LEFT, 80, 16, Color.WHITE)
+	draw_string(ThemeDB.fallback_font, Vector2(1082, 655), "80 OURO", HORIZONTAL_ALIGNMENT_LEFT, 80, 13, GOLD)
+	draw_string(ThemeDB.fallback_font, Vector2(1082, 680), "%02dS" % int(ceil(rain_cooldown)) if rain_cooldown > 0.0 else "PRONTA", HORIZONTAL_ALIGNMENT_LEFT, 80, 12, Color("#d9e8f2"))
+	var repair_rect := Rect2(1174, 608, 94, 92)
+	var repair_ready := gold >= 75 and repair_cooldown <= 0.0 and base_hp < 100.0 and not match_over
+	draw_rect(repair_rect, Color("#47734b") if repair_ready else Color("#303d3b"))
+	draw_rect(repair_rect, Color("#a9d59c"), false, 2.0)
+	draw_string(ThemeDB.fallback_font, Vector2(1180, 635), "REPARAR", HORIZONTAL_ALIGNMENT_LEFT, 82, 14, Color.WHITE)
+	draw_string(ThemeDB.fallback_font, Vector2(1180, 655), "75 OURO", HORIZONTAL_ALIGNMENT_LEFT, 82, 13, GOLD)
+	draw_string(ThemeDB.fallback_font, Vector2(1180, 680), "%02dS" % int(ceil(repair_cooldown)) if repair_cooldown > 0.0 else "+30 VIDA", HORIZONTAL_ALIGNMENT_LEFT, 84, 11, Color("#d9ead5"))
+	if shield_time > 0.0:
+		draw_string(ThemeDB.fallback_font, Vector2(480, 105), "ESCUDO DO CASTELO: %.0fS" % shield_time, HORIZONTAL_ALIGNMENT_CENTER, 320, 16, Color("#b8e6ff"))
 
 func _draw_wave_label() -> void:
 	var alpha := clampf(show_wave_text, 0.0, 1.0)
@@ -512,6 +535,14 @@ func _handle_tap(pos: Vector2) -> void:
 	if pos.y < 600.0:
 		return
 
+	if pos.x >= 1074.0 and pos.x <= 1168.0 and pos.y >= 608.0:
+		_activate_rain()
+		queue_redraw()
+		return
+	if pos.x >= 1174.0 and pos.x <= 1270.0 and pos.y >= 608.0:
+		_repair_castle()
+		queue_redraw()
+		return
 	if pos.x >= 892.0 and pos.x <= 1065.0 and pos.y >= 608.0:
 		if fury_cooldown > 0.0:
 			message = "A FÚRIA ainda está recarregando!"
@@ -530,6 +561,42 @@ func _handle_tap(pos: Vector2) -> void:
 		var kinds := ["miner", "soldier", "archer", "guardian", "giant"]
 		_train_unit(kinds[clampi(index, 0, 4)])
 		queue_redraw()
+
+func _activate_rain() -> void:
+	if rain_cooldown > 0.0:
+		message = "A chuva de flechas ainda está recarregando!"
+		return
+	if gold < 80:
+		message = "Você precisa de 80 de ouro para a chuva de flechas."
+		return
+	gold -= 80
+	rain_cooldown = 22.0
+	var hit_count := 0
+	for unit in units:
+		if int(unit["team"]) == 1:
+			unit["hp"] = maxf(0.0, float(unit["hp"]) - 38.0)
+			hit_count += 1
+	if hit_count == 0:
+		message = "CHUVA DE FLECHAS! O campo está livre, mas o inimigo sentiu a pressão."
+	else:
+		message = "CHUVA DE FLECHAS! Atingiu %d tropas inimigas!" % hit_count
+	shake = 4.0
+
+func _repair_castle() -> void:
+	if repair_cooldown > 0.0:
+		message = "A oficina do castelo ainda está ocupada!"
+		return
+	if gold < 75:
+		message = "Você precisa de 75 de ouro para reparar o castelo."
+		return
+	if base_hp >= 100.0:
+		message = "Seu castelo já está com a vida completa."
+		return
+	gold -= 75
+	base_hp = minf(100.0, base_hp + 30.0)
+	repair_cooldown = 28.0
+	shield_time = 8.0
+	message = "CASTELO REPARADO! +30 de vida e escudo por 8 segundos."
 
 func _train_unit(kind: String) -> void:
 	var cost := int(UNIT_DATA[kind]["cost"])
