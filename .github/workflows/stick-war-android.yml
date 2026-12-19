@@ -1,0 +1,31 @@
+name: Build Stick War Mobile APK
+
+on:
+  push:
+    paths:
+      - "StickWarMobile/**"
+      - ".github/workflows/stick-war-android.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  android:
+    runs-on: ubuntu-latest
+    container:
+      image: barichello/godot-ci:4.4.1
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+      - name: Export Android APK
+        run: |
+          mkdir -p build
+          godot --headless --verbose --path StickWarMobile --export-debug "Android" build/StickWarMobile.apk
+      - name: Upload APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: StickWarMobile-APK
+          path: build/StickWarMobile.apk
+          if-no-files-found: error
+          retention-days: 30
