@@ -59,6 +59,7 @@ jobs:
           set -euo pipefail
           mkdir -p build
           godot --headless --editor --path StickWarMobile --quit
+          godot --headless --editor --path StickWarMobile --install-android-build-template
           godot --headless --verbose --path StickWarMobile --export-debug "Android" build/StickWarMobile.apk
           test -s build/StickWarMobile.apk
           file build/StickWarMobile.apk
