@@ -63,9 +63,9 @@ jobs:
           import re
           path = Path("android/app/src/main/AndroidManifest.xml")
           manifest = path.read_text()
-          pattern = r'(<activity\\b[^>]*android:name="[^"]*MainActivity"[^>]*)'
+          pattern = r'(<activity\b[^>]*android:name="[^"]*MainActivity"[^>]*)'
           def lock(match):
-              tag = re.sub(r'\\s+android:screenOrientation="[^"]+"', "", match.group(1))
+              tag = re.sub(r'\s+android:screenOrientation="[^"]+"', "", match.group(1))
               return tag + ' android:screenOrientation="landscape"'
           updated, count = re.subn(pattern, lock, manifest, count=1)
           if count != 1:
