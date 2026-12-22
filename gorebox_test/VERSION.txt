@@ -1,2 +1,2 @@
-GOREBOX TEST v0.5.1
-Correcao de tela azul e prototipo de teste com movimento, NPCs e objetos de interação não perigosos.
+PHYSICS PLAYGROUND v0.6.0
+4 mapas, NPCs adicionados manualmente, seis veículos com física arcade e marcas de colisão, dez ferramentas fictícias e transformação cartoon.

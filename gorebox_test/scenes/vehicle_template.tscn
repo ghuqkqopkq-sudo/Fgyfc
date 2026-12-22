@@ -1,0 +1,21 @@
+[gd_scene load_steps=3 format=3]
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_vehicle"]
+size = Vector3(2.05, 0.74, 4.05)
+
+[node name="Vehicle" type="RigidBody3D"]
+mass = 1.5
+gravity_scale = 1.0
+linear_damp = 0.35
+angular_damp = 1.8
+axis_lock_angular_x = true
+axis_lock_angular_z = true
+contact_monitor = true
+max_contacts_reported = 8
+continuous_cd = true
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="."]
+position = Vector3(0, 0.1, 0)
+shape = SubResource("BoxShape3D_vehicle")
+
+[node name="Visual" type="Node3D" parent="."]

@@ -1,31 +1,19 @@
-# GOREBOX TEST v0.5.1
+# PHYSICS PLAYGROUND v0.6.0
 
-Protótipo 3D original em Godot 4.3, preparado para Android em modo paisagem.
-
-## Correção da tela azul
-O script principal tinha um erro de inferência de tipo em uma variável dos dedos dos NPCs. Quando o Godot não carrega o script principal, a cena não cria o jogador nem a interface, deixando apenas a cor de fundo. O tipo foi declarado explicitamente.
+Projeto 3D original para Android, feito em Godot 4.3. Sandbox arcade em primeira pessoa.
 
 ## Conteúdo
-- Área de teste pequena e cercada.
-- Personagem em primeira pessoa com braços, mãos e dedos quadrados.
-- Movimento, câmera por arrasto, joystick e pulo.
-- Três NPCs: Andarilho, Fujão e Patrulheiro. O Fujão se afasta quando o jogador chega perto.
-- Quatro objetos de teste não perigosos: lanterna, bandeira, bola luminosa e placa.
-- Botão INTERAGIR com animação de cumprimento e efeito luminoso.
-- Menu para adicionar NPCs, botões renovados e painel simples de energia.
-- Verificação do projeto e teste de execução antes da exportação Android.
+- 4 mapas: cidade industrial, floresta, deserto e neve.
+- O cenário começa vazio. O menu permite adicionar civis, fugitivos, patrulheiros, NPCs sombrios e zumbis cartoon.
+- Ao mirar em NPCs comuns, eles percebem a mira, levantam os braços e tentam correr para longe.
+- 6 veículos diferentes: sedã, picape, viatura, van, esportivo e buggy.
+- Carros com física de corpo rígido, colisões e marcas visuais de amassado.
+- 10 ferramentas fictícias: 2 de contato e 8 de efeitos coloridos (espuma, tinta, ímã, gelo, confete, bolhas, som e gel mutante).
+- O gel verde transforma o personagem em zumbi cartoon. Não há armas reais, sangue ou ferimentos gráficos.
+- Caixas físicas empurráveis, movimento, pulo, mira e direção com controles de toque.
 
-## Controles
-- Joystick: andar.
-- Arrastar no lado direito: olhar.
-- PULAR: saltar.
-- INTERAGIR: fazer um cumprimento.
-- TROCAR ITEM: alternar objetos de teste.
-- MENU: adicionar NPCs.
-- STATUS: consultar energia e NPCs ativos.
-
-## Abrir no Godot
+## Abrir o projeto
 Abra esta pasta no Godot 4.3. A cena principal é `main.tscn`.
 
 ## APK Android
-O workflow `.github/workflows/build-gorebox-test.yml` verifica erros de script antes de exportar e publica o APK do GitHub Actions.
+O workflow `.github/workflows/build-gorebox-test.yml` valida o projeto, executa um teste curto e exporta um APK arm64. Quando a compilação termina com sucesso, o APK fica disponível no artefato da execução do GitHub Actions.

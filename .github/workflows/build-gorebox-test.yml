@@ -1,4 +1,4 @@
-name: Build GOREBOX TEST v0.5.1 Android APK
+name: Build Physics Playground v0.6 Android APK
 
 on:
   workflow_dispatch:
@@ -52,7 +52,7 @@ jobs:
         run: godot --headless --path gorebox_test --editor --quit
 
       - name: Runtime smoke test
-        run: godot --headless --path gorebox_test --quit-after 5
+        run: godot --headless --path gorebox_test --quit-after 8
 
       - name: Prepare temporary Android debug signing key
         run: |
@@ -72,13 +72,13 @@ jobs:
           GODOT_ANDROID_KEYSTORE_DEBUG_PASSWORD: android
         run: |
           test -x "$ANDROID_HOME/build-tools/34.0.0/apksigner"
-          godot --headless --verbose --path gorebox_test --export-debug "Android" "$GITHUB_WORKSPACE/GOREBOX-TEST-v0.5.1.apk"
-          test -s "$GITHUB_WORKSPACE/GOREBOX-TEST-v0.5.1.apk"
+          godot --headless --verbose --path gorebox_test --export-debug "Android" "$GITHUB_WORKSPACE/PHYSICS-PLAYGROUND-v0.6.apk"
+          test -s "$GITHUB_WORKSPACE/PHYSICS-PLAYGROUND-v0.6.apk"
 
       - name: Upload APK
         uses: actions/upload-artifact@v4
         with:
-          name: GOREBOX-TEST-v0.5.1-APK
-          path: GOREBOX-TEST-v0.5.1.apk
+          name: PHYSICS-PLAYGROUND-v0.6-APK
+          path: PHYSICS-PLAYGROUND-v0.6.apk
           if-no-files-found: error
           retention-days: 14
