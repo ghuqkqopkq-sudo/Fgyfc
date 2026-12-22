@@ -12,7 +12,7 @@ func _build_hud() -> void:
 
 	var title := Label.new()
 	title.position = Vector2(20.0, 13.0)
-	title.text = "PHYSICS PLAYGROUND  |  v0.6"
+	title.text = "PHYSICS PLAYGROUND  |  v0.8"
 	title.add_theme_font_size_override("font_size", 22)
 	title.add_theme_color_override("font_color", Color("#ffffff"))
 	hud.add_child(title)
