@@ -7,14 +7,14 @@ const MAP_NAMES: Array[String] = ["CIDADE INDUSTRIAL", "FLORESTA", "DESERTO", "N
 const NPC_NAMES: Array[String] = ["CIVIL", "FUJÃO", "PATRULHEIRO", "SOMBRIO", "ZUMBI CARTOON"]
 const CAR_NAMES: Array[String] = ["SEDÃ", "PICAPE", "VIATURA", "VAN", "ESPORTIVO", "BUGGY"]
 const TOOL_NAMES: Array[String] = [
-	"BASTÃO DE ESPUMA", "MANOPLA-MOLA", "BOLHAS DE TINTA", "SOPRADOR DE ESPUMA",
-	"ÍMÃ COLORIDO", "VARINHA DE GELO", "POP DE CONFETE", "BOLHA GIGANTE",
-	"TAMBOR SÔNICO", "GEL MUTANTE"
+    "BASTÃO CINÉTICO", "ESCUDO DE PULSO", "DISPERSOR DE PIGMENTO", "GERADOR DE ESPUMA",
+    "ÂNCORA MAGNÉTICA", "PRISMA CRIOGÊNICO", "DIFUSOR LUMINOSO", "DOMO DE CONTENÇÃO",
+    "RESSONADOR SÔNICO", "NÚCLEO MUTÁVEL"
 ]
 const TOOL_COLORS: Array[Color] = [
-	Color("#e6a23c"), Color("#46c2d1"), Color("#ed5fa6"), Color("#72d5ae"),
-	Color("#f2c94c"), Color("#83c8ff"), Color("#fa8b52"), Color("#a78bfa"),
-	Color("#64d7ed"), Color("#79db58")
+    Color("#c78d34"), Color("#42a6bd"), Color("#ad5c80"), Color("#6aa88f"),
+    Color("#b89a45"), Color("#6d9fce"), Color("#ce7854"), Color("#8a78bf"),
+    Color("#559eaa"), Color("#70a84f")
 ]
 const CAR_COLORS: Array[Color] = [
 	Color("#427cba"), Color("#b87842"), Color("#e4e8ef"),

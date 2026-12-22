@@ -112,51 +112,100 @@ func _add_cactus(position: Vector3) -> void:
 
 
 func _build_tool_models() -> void:
-	for model in item_models:
-		if is_instance_valid(model):
-			model.queue_free()
-	item_models.clear()
-	for index in range(TOOL_NAMES.size()):
-		var tool := Node3D.new()
-		tool.name = TOOL_NAMES[index]
-		tool.position = Vector3(0.34, -0.29, -0.92)
-		view_model.add_child(tool)
-		var dark := _material(Color("#202c38"), 0.22)
-		var accent := _material(TOOL_COLORS[index], 0.08)
-		var light := _material(Color("#e9f5fa"), 0.06)
-		_make_box(tool, "Cabo", Vector3(0.14, 0.20, 0.40), Vector3(0.0, -0.06, 0.05), dark)
-		match index:
-			0:
-				_make_box(tool, "Cabeça macia", Vector3(0.44, 0.24, 0.30), Vector3(0.0, 0.11, -0.22), accent)
-				_make_box(tool, "Faixa", Vector3(0.46, 0.05, 0.32), Vector3(0.0, 0.11, -0.22), light)
-			1:
-				_make_box(tool, "Manopla", Vector3(0.36, 0.32, 0.40), Vector3(0.0, 0.04, -0.18), accent)
-				_make_cylinder(tool, "Mola decorativa", 0.11, 0.18, Vector3(0.0, 0.06, -0.43), light)
-			2:
-				_make_cylinder(tool, "Bolha frontal", 0.21, 0.42, Vector3(0.0, 0.05, -0.24), accent, Vector3(90.0, 0.0, 0.0))
-				_make_sphere(tool, "Cápsula de tinta", 0.12, Vector3(0.0, 0.05, -0.47), light)
-			3:
-				_make_box(tool, "Tanque de espuma", Vector3(0.28, 0.36, 0.42), Vector3(0.0, 0.10, 0.06), accent)
-				_make_cylinder(tool, "Bocal largo", 0.16, 0.46, Vector3(0.0, 0.07, -0.34), light, Vector3(90.0, 0.0, 0.0))
-			4:
-				_make_box(tool, "Ímã superior", Vector3(0.48, 0.13, 0.20), Vector3(0.0, 0.19, -0.20), accent)
-				_make_box(tool, "Ímã lateral A", Vector3(0.13, 0.36, 0.20), Vector3(-0.18, 0.03, -0.20), accent)
-				_make_box(tool, "Ímã lateral B", Vector3(0.13, 0.36, 0.20), Vector3(0.18, 0.03, -0.20), accent)
-			5:
-				_make_box(tool, "Cajado", Vector3(0.08, 0.72, 0.08), Vector3(0.0, 0.10, -0.16), dark)
-				_make_sphere(tool, "Cristal gelado", 0.20, Vector3(0.0, 0.48, -0.16), accent)
-			6:
-				_make_box(tool, "Caixa de confete", Vector3(0.36, 0.32, 0.36), Vector3(0.0, 0.08, -0.16), accent)
-				_make_box(tool, "Tampa", Vector3(0.30, 0.10, 0.24), Vector3(0.0, 0.30, -0.16), light)
-			7:
-				_make_cylinder(tool, "Arco de bolhas", 0.20, 0.10, Vector3(0.0, 0.20, -0.32), accent, Vector3(90.0, 0.0, 0.0))
-				_make_box(tool, "Haste", Vector3(0.07, 0.42, 0.07), Vector3(0.0, -0.04, -0.12), dark)
-			8:
-				_make_cylinder(tool, "Tambor", 0.24, 0.30, Vector3(0.0, 0.08, -0.22), accent, Vector3(90.0, 0.0, 0.0))
-				_make_box(tool, "Batedor", Vector3(0.06, 0.36, 0.08), Vector3(0.0, 0.12, -0.42), light)
-			9:
-				_make_box(tool, "Recipiente de gel", Vector3(0.34, 0.36, 0.32), Vector3(0.0, 0.08, -0.17), accent)
-				_make_sphere(tool, "Orbe verde", 0.16, Vector3(0.0, 0.10, -0.39), light)
-		item_models.append(tool)
-	for i in range(item_models.size()):
-		item_models[i].visible = i == current_tool
+    for model in item_models:
+        if is_instance_valid(model):
+            model.queue_free()
+    item_models.clear()
+
+    for index in range(TOOL_NAMES.size()):
+        var tool := Node3D.new()
+        tool.name = TOOL_NAMES[index]
+        tool.position = Vector3(0.34, -0.29, -0.92)
+        view_model.add_child(tool)
+
+        # Equipamentos de ficção científica: carcaças industriais e núcleos de energia.
+        # Não representam armas reais nem reproduzem mecanismos do mundo real.
+        var shell := _material(Color("#202a34"), 0.72)
+        var steel := _material(Color("#788894"), 0.82)
+        var ceramic := _material(Color("#c4cdd2"), 0.28)
+        var accent := _emissive_material(TOOL_COLORS[index])
+        var glow := _emissive_material(Color("#d9f4ff"))
+
+        match index:
+            0:
+                # Escudo cinético compacto.
+                _make_box(tool, "Placa externa", Vector3(0.54, 0.62, 0.13), Vector3(0.0, 0.08, -0.18), shell)
+                _make_box(tool, "Painel central", Vector3(0.38, 0.44, 0.045), Vector3(0.0, 0.08, -0.27), steel)
+                _make_cylinder(tool, "Núcleo circular", 0.17, 0.07, Vector3(0.0, 0.09, -0.32), accent, Vector3(90.0, 0.0, 0.0))
+                _make_sphere(tool, "Ponto de energia", 0.075, Vector3(0.0, 0.10, -0.38), glow)
+                _make_box(tool, "Alça traseira", Vector3(0.16, 0.28, 0.18), Vector3(0.0, -0.12, 0.02), shell)
+            1:
+                # Manopla emissora de pulsos.
+                _make_box(tool, "Corpo da manopla", Vector3(0.38, 0.25, 0.48), Vector3(0.0, -0.02, -0.10), shell)
+                _make_box(tool, "Placa superior", Vector3(0.40, 0.09, 0.40), Vector3(0.0, 0.16, -0.12), steel)
+                _make_cylinder(tool, "Anel emissor", 0.18, 0.075, Vector3(0.0, 0.22, -0.31), accent, Vector3(90.0, 0.0, 0.0))
+                _make_sphere(tool, "Centro luminoso", 0.09, Vector3(0.0, 0.23, -0.37), glow)
+                _make_box(tool, "Proteção lateral A", Vector3(0.08, 0.20, 0.34), Vector3(-0.23, 0.0, -0.10), steel)
+                _make_box(tool, "Proteção lateral B", Vector3(0.08, 0.20, 0.34), Vector3(0.23, 0.0, -0.10), steel)
+            2:
+                # Dispersor fictício de pigmentos.
+                _make_box(tool, "Carcaça", Vector3(0.38, 0.44, 0.34), Vector3(0.0, 0.04, -0.13), shell)
+                _make_box(tool, "Visor frontal", Vector3(0.27, 0.24, 0.055), Vector3(0.0, 0.08, -0.33), steel)
+                _make_sphere(tool, "Cápsula central", 0.12, Vector3(0.0, 0.09, -0.39), accent)
+                _make_sphere(tool, "Cápsula lateral A", 0.065, Vector3(-0.14, -0.16, -0.22), glow)
+                _make_sphere(tool, "Cápsula lateral B", 0.065, Vector3(0.14, -0.16, -0.22), glow)
+                _make_box(tool, "Base de apoio", Vector3(0.23, 0.10, 0.30), Vector3(0.0, -0.23, 0.02), ceramic)
+            3:
+                # Gerador de espuma cenográfica.
+                _make_box(tool, "Tanque principal", Vector3(0.34, 0.48, 0.34), Vector3(0.0, 0.02, 0.0), shell)
+                _make_cylinder(tool, "Câmara lateral", 0.12, 0.40, Vector3(0.24, 0.04, -0.08), steel)
+                _make_box(tool, "Janela de nível", Vector3(0.12, 0.27, 0.035), Vector3(0.0, 0.04, -0.19), accent)
+                _make_cylinder(tool, "Grade circular", 0.15, 0.06, Vector3(0.0, 0.10, -0.22), ceramic, Vector3(90.0, 0.0, 0.0))
+                _make_box(tool, "Base reforçada", Vector3(0.40, 0.10, 0.40), Vector3(0.0, -0.24, 0.02), steel)
+            4:
+                # Âncora magnética em formato de ferradura.
+                _make_box(tool, "Ponte superior", Vector3(0.48, 0.14, 0.18), Vector3(0.0, 0.22, -0.18), steel)
+                _make_box(tool, "Polo esquerdo", Vector3(0.14, 0.43, 0.18), Vector3(-0.17, 0.02, -0.18), shell)
+                _make_box(tool, "Polo direito", Vector3(0.14, 0.43, 0.18), Vector3(0.17, 0.02, -0.18), shell)
+                _make_sphere(tool, "Campo magnético", 0.13, Vector3(0.0, 0.03, -0.30), accent)
+                _make_box(tool, "Punho de suporte", Vector3(0.18, 0.24, 0.20), Vector3(0.0, -0.25, 0.02), ceramic)
+            5:
+                # Prisma criogênico fictício.
+                _make_cylinder(tool, "Coluna de suporte", 0.08, 0.66, Vector3(0.0, 0.02, -0.12), shell)
+                _make_sphere(tool, "Cristal principal", 0.20, Vector3(0.0, 0.40, -0.15), accent)
+                _make_box(tool, "Aleta superior", Vector3(0.30, 0.06, 0.12), Vector3(0.0, 0.61, -0.15), ceramic, Vector3(0.0, 0.0, 25.0))
+                _make_box(tool, "Aleta lateral A", Vector3(0.08, 0.25, 0.10), Vector3(-0.20, 0.40, -0.15), steel, Vector3(0.0, 0.0, -18.0))
+                _make_box(tool, "Aleta lateral B", Vector3(0.08, 0.25, 0.10), Vector3(0.20, 0.40, -0.15), steel, Vector3(0.0, 0.0, 18.0))
+                _make_sphere(tool, "Ponto de brilho", 0.07, Vector3(0.0, 0.40, -0.31), glow)
+            6:
+                # Difusor luminoso.
+                _make_box(tool, "Moldura", Vector3(0.48, 0.44, 0.14), Vector3(0.0, 0.04, -0.18), shell)
+                _make_box(tool, "Painel interno", Vector3(0.34, 0.30, 0.05), Vector3(0.0, 0.04, -0.27), steel)
+                _make_sphere(tool, "Lente luminosa", 0.13, Vector3(0.0, 0.05, -0.33), accent)
+                _make_box(tool, "Aleta superior", Vector3(0.40, 0.07, 0.12), Vector3(0.0, 0.29, -0.16), ceramic)
+                _make_box(tool, "Aleta inferior", Vector3(0.40, 0.07, 0.12), Vector3(0.0, -0.21, -0.16), ceramic)
+            7:
+                # Domo de contenção.
+                _make_cylinder(tool, "Aro externo", 0.25, 0.10, Vector3(0.0, 0.14, -0.20), steel, Vector3(90.0, 0.0, 0.0))
+                _make_sphere(tool, "Campo de contenção", 0.19, Vector3(0.0, 0.15, -0.25), accent)
+                _make_box(tool, "Suporte central", Vector3(0.16, 0.36, 0.18), Vector3(0.0, -0.12, -0.04), shell)
+                _make_box(tool, "Travessa", Vector3(0.44, 0.08, 0.16), Vector3(0.0, -0.29, -0.04), steel)
+            8:
+                # Ressonador sônico cenográfico.
+                _make_cylinder(tool, "Câmara inferior", 0.20, 0.16, Vector3(0.0, -0.02, -0.18), shell, Vector3(90.0, 0.0, 0.0))
+                _make_cylinder(tool, "Câmara superior", 0.15, 0.11, Vector3(0.0, 0.16, -0.20), steel, Vector3(90.0, 0.0, 0.0))
+                _make_cylinder(tool, "Núcleo ressonante", 0.09, 0.08, Vector3(0.0, 0.18, -0.27), accent, Vector3(90.0, 0.0, 0.0))
+                _make_box(tool, "Suporte", Vector3(0.20, 0.34, 0.18), Vector3(0.0, -0.23, 0.02), ceramic)
+            9:
+                # Núcleo mutável protegido por uma gaiola visual.
+                _make_box(tool, "Base do núcleo", Vector3(0.40, 0.12, 0.36), Vector3(0.0, -0.18, -0.08), shell)
+                _make_box(tool, "Coluna esquerda", Vector3(0.06, 0.46, 0.08), Vector3(-0.17, 0.04, -0.18), steel)
+                _make_box(tool, "Coluna direita", Vector3(0.06, 0.46, 0.08), Vector3(0.17, 0.04, -0.18), steel)
+                _make_box(tool, "Travessa superior", Vector3(0.40, 0.07, 0.10), Vector3(0.0, 0.27, -0.18), steel)
+                _make_sphere(tool, "Orbe mutável", 0.15, Vector3(0.0, 0.06, -0.25), accent)
+                _make_sphere(tool, "Ponto de energia", 0.055, Vector3(0.0, 0.08, -0.36), glow)
+
+        item_models.append(tool)
+
+    for i in range(item_models.size()):
+        item_models[i].visible = i == current_tool

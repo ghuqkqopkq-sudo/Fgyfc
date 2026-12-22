@@ -1,4 +1,4 @@
-name: Build Physics Playground v0.6 Android APK
+name: Build Physics Playground v0.7 Android APK
 
 on:
   workflow_dispatch:
@@ -72,13 +72,13 @@ jobs:
           GODOT_ANDROID_KEYSTORE_DEBUG_PASSWORD: android
         run: |
           test -x "$ANDROID_HOME/build-tools/34.0.0/apksigner"
-          godot --headless --verbose --path gorebox_test --export-debug "Android" "$GITHUB_WORKSPACE/PHYSICS-PLAYGROUND-v0.6.apk"
-          test -s "$GITHUB_WORKSPACE/PHYSICS-PLAYGROUND-v0.6.apk"
+          godot --headless --verbose --path gorebox_test --export-debug "Android" "$GITHUB_WORKSPACE/PHYSICS-PLAYGROUND-v0.7.apk"
+          test -s "$GITHUB_WORKSPACE/PHYSICS-PLAYGROUND-v0.7.apk"
 
       - name: Upload APK
         uses: actions/upload-artifact@v4
         with:
-          name: PHYSICS-PLAYGROUND-v0.6-APK
-          path: PHYSICS-PLAYGROUND-v0.6.apk
+          name: PHYSICS-PLAYGROUND-v0.7-APK
+          path: PHYSICS-PLAYGROUND-v0.7.apk
           if-no-files-found: error
           retention-days: 14

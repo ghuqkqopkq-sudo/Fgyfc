@@ -1,1 +1,1 @@
-v0.6.0 Android build trigger. Source commit: da0694367ef2abbd032e2734161caeee9304c498
+v0.7.0 Android build trigger. Upgrade: redesigned fictional sci-fi equipment set; no real-world weapon replicas.
