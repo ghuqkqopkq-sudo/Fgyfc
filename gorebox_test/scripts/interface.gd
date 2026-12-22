@@ -139,7 +139,7 @@ func _build_menu_panel(panel_position: Vector2) -> void:
 	for i in range(CAR_NAMES.size()):
 		_add_grid_button(car_grid, "+ " + CAR_NAMES[i], Callable(self, "_spawn_vehicle").bind(i))
 
-	_add_menu_heading(column, "FERRAMENTAS")
+	_add_menu_heading(column, "ARMAS E EQUIPAMENTOS DE JOGO")
 	var tool_grid := _new_grid(column)
 	for i in range(TOOL_NAMES.size()):
 		_add_grid_button(tool_grid, "%02d  %s" % [i + 1, TOOL_NAMES[i]], Callable(self, "_select_tool").bind(i))
