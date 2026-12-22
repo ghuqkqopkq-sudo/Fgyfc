@@ -107,33 +107,11 @@ func _apply_tool_to_npc(npc: CharacterBody3D, tool_index: int) -> void:
 			0, 1:
 				data["push_timer"] = 0.55
 				data["panic_timer"] = 1.1
-				hint_label.text = "Ferramenta de espuma: empurrão de brincadeira!"
-			2:
-				data["stun_timer"] = 1.0
-				data["body_mat"].albedo_color = Color("#f08ac1")
-				hint_label.text = "Bolha de tinta colorida!"
-			3:
-				data["panic_timer"] = 2.0
-				data["push_timer"] = 0.3
-				hint_label.text = "Nuvem de espuma: o NPC saiu correndo!"
-			4:
-				data["push_timer"] = 0.85
-				data["stun_timer"] = 0.35
-				hint_label.text = "Ímã fez o NPC deslizar de forma cartunesca!"
-			5:
-				data["stun_timer"] = 2.2
-				hint_label.text = "Efeito de gelo: NPC congelado por um instante!"
-			6:
-				data["stun_timer"] = 0.65
-				hint_label.text = "Confetes! O NPC entrou na animação de festa."
-			7:
-				data["push_timer"] = 0.55
-				data["push_vector"] = Vector3.UP + away.normalized() * 0.35
-				hint_label.text = "Bolha gigante levantou o NPC suavemente!"
-			8:
-				data["push_timer"] = 0.7
-				data["panic_timer"] = 0.8
-				hint_label.text = "Onda sonora de brincadeira!"
+				hint_label.text = "Impacto de jogo: NPC recuou."
+			2, 3, 4, 5, 6, 7, 8:
+				data["stun_timer"] = 0.28
+				data["panic_timer"] = 1.35
+				hint_label.text = "Acerto registrado no jogo. Efeito não gráfico."
 			9:
 				data["kind"] = 4
 				data["panic_timer"] = 0.0
@@ -151,8 +129,12 @@ func _fire_current_tool() -> void:
 		return
 	action_cooldown = 0.28 if current_tool >= 2 else 0.42
 	total_actions += 1
+	if current_tool >= 2:
+		_play_weapon_recoil()
 	var origin: Vector3 = camera.global_position
 	var direction: Vector3 = -camera.global_transform.basis.z
+	if current_tool >= 2:
+		_spawn_effect(origin + direction * 0.62, TOOL_COLORS[current_tool], 0.16)
 	var reach: float = 2.8 if current_tool < 2 else 28.0
 	var query := PhysicsRayQueryParameters3D.create(origin, origin + direction * reach)
 	query.exclude = [player.get_rid()]
@@ -176,6 +158,16 @@ func _fire_current_tool() -> void:
 	else:
 		_spawn_effect(end_point, TOOL_COLORS[current_tool], 0.36)
 	call("_update_status")
+
+
+func _play_weapon_recoil() -> void:
+	if current_tool < 2 or current_tool >= item_models.size():
+		return
+	var equipped: Node3D = item_models[current_tool]
+	var rest_position := Vector3(0.34, -0.29, -0.92)
+	var tween := create_tween()
+	tween.tween_property(equipped, "position", rest_position + Vector3(0.0, 0.0, 0.075), 0.045)
+	tween.tween_property(equipped, "position", rest_position, 0.10)
 
 
 func _spawn_projectile(start: Vector3, finish: Vector3, color: Color) -> void:
@@ -211,7 +203,7 @@ func _toggle_aim() -> void:
 	is_aiming = not is_aiming
 	_set_aim_visuals()
 	if is_aiming:
-		hint_label.text = "Mira ativada: aponte para um NPC para ele levantar os braços."
+		hint_label.text = "Mira ativada: use os equipamentos digitais dentro do cenário."
 	else:
 		hint_label.text = "Mira desativada."
 
